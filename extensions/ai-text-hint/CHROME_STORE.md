@@ -26,8 +26,8 @@ Support URL:
 
 ```bash
 cd /path/to/space-wellness/extensions/ai-text-hint
-zip -r ../ai-pattern-slop-checker-v0.2.0.zip . \
-  -x "*.DS_Store" -x "CHROME_STORE.md" -x "MONETIZATION.md" -x "PRO.md" -x "scripts/*"
+zip -r ../ai-pattern-slop-checker-0.3.0.zip . \
+  -x "*.DS_Store" -x "CHROME_STORE.md" -x "MONETIZATION.md" -x "IAP_SETUP.md" -x "scripts/*"
 ```
 
 Zip root must contain `manifest.json` (not a parent folder only).
@@ -66,7 +66,7 @@ Before you publish — check slop patterns without opening ZeroGPT.
 • Analyze page article or selection (forums: highlight one comment first)
 • Slop pattern score + rhythm (σ) tips — English & Chinese template phrases
 • Free: score, stats, top matched phrases, rhythm coaching
-• Pro (optional lifetime license via support email): full hit lists, highlight on page, copy report, custom blocklist
+• Pro (optional one-time, in-browser via Stripe): full hit lists, highlight on page, copy report, custom blocklist
 
 100% on-device. No account. Text is not sent to Oceanink or third-party AI APIs.
 
@@ -74,7 +74,7 @@ For writers, SEO posts, cover letters, and 自媒体/文书 self-checks before s
 
 Pattern hints only — not proof of AI or human authorship.
 
-Permissions: activeTab, scripting, storage (license + your custom word list stay on this device only).
+Permissions: activeTab, scripting, storage (paid status + custom list on this device only).
 
 Publisher: Oceanink Ltd
 Support: recipeconnects@oceanink.co
@@ -91,25 +91,33 @@ Support: recipeconnects@oceanink.co
 | Question | Answer |
 |----------|--------|
 | Single purpose | Yes — text pattern hints on user-initiated analyze |
-| Collects data? | **No** |
+| Collects data? | **No** (no personal text uploaded) |
 | Remote server for user text? | **No** |
+| In-app purchases | **Yes** — Stripe via ExtensionPay; card data not sent to publisher |
 | Permissions justification | “Read visible page text or selection only when user opens popup and taps Analyze.” |
 
 Do **not** claim “AI detection” or “% AI” in the listing.
 
 ---
 
-## 6. Submit
+## 6. Submit (first publish — done)
 
-1. https://chrome.google.com/webstore/devconsole  
-2. **New item** → upload `ai-pattern-slop-checker-v0.2.0.zip`  
-3. Fill store listing, privacy URL, icon, screenshot  
-4. **Submit for review** (often 1–7 days for new items; v0.1.3 uses activeTab only, no broad host access)
-
-After approval, save the public store URL for Gumroad / site links.
+Use the same Dev Console item for updates.
 
 ---
 
-## 7. Side hustle (see MONETIZATION.md)
+## 7. Ship 0.3.0 + in-app purchase
 
-Store ships **free tier**; Pro keys sold manually (see `PRO.md`). No ads. Monetize lightly outside the store (tips or a small Pro pack)—details in `MONETIZATION.md`.
+**Before upload**
+
+1. Merge `docs/ai-text-hint/privacy.html` to **main**; confirm privacy URL loads (payment section visible).
+2. ExtensionPay: register **`ai-pattern-slop-checker`**, connect Stripe, set one-time Pro plan. See `IAP_SETUP.md`.
+3. Load unpacked **0.3.0** locally; test Upgrade with Stripe test mode.
+
+**Upload**
+
+1. Dev Console → **your listing** → upload `ai-pattern-slop-checker-0.3.0.zip`  
+2. **Distribution → Contains in-app purchases**  
+3. Update detailed description (Pro via in-browser Stripe, not email keys)  
+4. Privacy / Data safety: align with `PRIVACY.md` and the web privacy URL  
+5. Submit for review

@@ -11,9 +11,10 @@ Google no longer has built-in Chrome extension billing. This extension uses **Ex
 
 ## Store update (second submission)
 
-1. Upload new zip **0.3.0+** on the **same** listing.  
-2. **Distribution → Contains in-app purchases**.  
-3. Privacy / Data usage: payment handled by Stripe via ExtensionPay; still no text upload to Oceanink.
+1. Ensure `docs/ai-text-hint/privacy.html` on **main** includes **Optional Pro purchase** (deploy GitHub Pages).  
+2. Upload new zip **0.3.0+** on the **same** listing.  
+3. **Distribution → Contains in-app purchases**.  
+4. Privacy / Data usage: payment handled by Stripe via ExtensionPay; still no text upload to publisher servers.
 
 ## Free vs paid in the extension
 
