@@ -27,7 +27,7 @@ Support URL:
 ```bash
 cd /path/to/space-wellness/extensions/ai-text-hint
 zip -r ../ai-pattern-slop-checker-0.3.0.zip . \
-  -x "*.DS_Store" -x "CHROME_STORE.md" -x "MONETIZATION.md" -x "IAP_SETUP.md" -x "scripts/*"
+  -x "*.DS_Store" -x "CHROME_STORE.md" -x "MONETIZATION.md" -x "IAP_SETUP.md" -x "scripts/*" -x "store-assets/*"
 ```
 
 Zip root must contain `manifest.json` (not a parent folder only).
