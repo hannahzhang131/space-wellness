@@ -61,22 +61,21 @@ Spot AI slop clichés & robotic rhythm on any page—100% on-device. EN + 中文
 **Detailed description:**
 
 ```
-Before you publish — check slop patterns without opening ZeroGPT.
+Before you publish — spot AI clichés and robotic sentence rhythm right in your browser.
 
-• Analyze page article or selection (forums: highlight one comment first)
-• Slop pattern score + rhythm (σ) tips — English & Chinese template phrases
-• Free: score, stats, top matched phrases, rhythm coaching
-• Pro (optional one-time, in-browser via Stripe): full hit lists, highlight on page, copy report, custom blocklist
+What it does:
+• Analyze any page or text selection — works on articles, drafts, emails, and forum threads
+• Bilingual pattern & rhythm (σ) analysis — detects overused AI template phrases, transitions, and flat sentence pacing in both English and Chinese
+• 100% on-device & private — no account required; your text never leaves your browser or gets sent to third-party AI APIs
 
-100% on-device. No account. Text is not sent to Oceanink or third-party AI APIs.
+Free vs. Pro:
+• Free: Overall pattern score, sentence length & rhythm (σ) stats, first matched phrases, and rhythm tips
+• Pro ($4.99 Early-Bird Lifetime — one-time payment): Full hit lists of matched phrases & transitions, on-page highlighting, one-click report copy, and custom blocklist rules
 
-For writers, SEO posts, cover letters, and 自媒体/文书 self-checks before submit.
+Ideal for writers, bloggers, SEO posts, cover letters, and academic or social media self-checks before submitting.
 
-Pattern hints only — not proof of AI or human authorship.
+Disclaimer: Provides pattern-based hints only — not proof of AI or human authorship.
 
-Permissions: activeTab, scripting, storage (paid status + custom list on this device only).
-
-Publisher: Oceanink Ltd
 Support: recipeconnects@oceanink.co
 ```
 
@@ -111,7 +110,7 @@ Use the same Dev Console item for updates.
 **Before upload**
 
 1. Merge `docs/ai-text-hint/privacy.html` to **main**; confirm privacy URL loads (payment section visible).
-2. ExtensionPay: register **`ai-pattern-slop-checker`**, connect Stripe, set one-time Pro plan. See `IAP_SETUP.md`.
+2. ExtensionPay: register **`text-hint-ai-slop`**, connect Stripe, set one-time Pro plan. See `IAP_SETUP.md`.
 3. Load unpacked **0.3.0** locally; test Upgrade with Stripe test mode.
 
 **Upload**

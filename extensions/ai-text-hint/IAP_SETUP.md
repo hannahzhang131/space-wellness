@@ -5,7 +5,7 @@ Google no longer has built-in Chrome extension billing. This extension uses **Ex
 ## You do once
 
 1. Sign up: https://extensionpay.com  
-2. Register extension id **`ai-pattern-slop-checker`** (or change `config.js` to match).  
+2. Register extension id **`text-hint-ai-slop`** (must match `config.js`).  
 3. Connect **Stripe**, set a **one-time** plan (e.g. lifetime Pro).  
 4. Test in ExtensionPay **test mode** (Stripe test card).
 
