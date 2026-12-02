@@ -38,21 +38,9 @@ function injectMainWorldBridge() {
   document.documentElement.dataset.slopMainBridge = '1';
 
   const el = document.createElement('script');
-  el.textContent = `(function(){
-    if (window.__slopMainSel) return;
-    window.__slopMainSel = 1;
-    function emit(){
-      var t = (window.getSelection && window.getSelection().toString() || '')
-        .replace(/\\s+/g,' ').trim();
-      if (t.length) window.postMessage({source:'slop-checker',text:t.slice(0,8000)},'*');
-    }
-    document.addEventListener('mouseup',function(){ emit(); setTimeout(emit,60); setTimeout(emit,200); });
-    document.addEventListener('pointerup',function(){ setTimeout(emit,40); });
-    document.addEventListener('selectionchange',function(){ setTimeout(emit,60); });
-    document.addEventListener('copy', emit);
-  })();`;
+  el.src = chrome.runtime.getURL('main-selection-bridge-page.js');
+  el.onload = () => el.remove();
   (document.head || document.documentElement).appendChild(el);
-  el.remove();
 }
 
 window.addEventListener('message', (e) => {
