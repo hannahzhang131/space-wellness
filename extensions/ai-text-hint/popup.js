@@ -192,8 +192,10 @@ async function runInPage(mode) {
   }
   const isDocs = tab.url?.includes('docs.google.com');
   if (cannotScriptPage(tab.url)) {
+    const pasteBox = document.getElementById('paste-box');
+    if (pasteBox) pasteBox.open = true;
     statusEl.textContent =
-      'This page can’t be read (Chrome Web Store and browser pages). Paste the text below. / 此页无法读取，请在下方粘贴。';
+      'This page can’t be read. Use Paste text above. / 此页无法读取，请用上方 Paste text。';
     return;
   }
   let note = '';
