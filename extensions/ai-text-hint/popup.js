@@ -117,8 +117,18 @@ async function sessionSelectionForTab(tabId) {
   return slopCapture.text || '';
 }
 
+function cannotScriptPage(url = '') {
+  return (
+    !/^https?:/i.test(url) ||
+    url.includes('chromewebstore.google.com') ||
+    url.includes('chrome.google.com/webstore')
+  );
+}
+
 async function extractFromTab(tabId, mode) {
-  const results = await chrome.scripting.executeScript({
+  let results;
+  try {
+    results = await chrome.scripting.executeScript({
     target: { tabId, allFrames: true },
     world: 'MAIN',
     func: (pickMode) => {
@@ -154,7 +164,10 @@ async function extractFromTab(tabId, mode) {
       return text;
     },
     args: [mode],
-  });
+    });
+  } catch {
+    return '';
+  }
   let best = '';
   for (const row of results) {
     const t = row?.result ?? '';
@@ -178,6 +191,11 @@ async function runInPage(mode) {
     return;
   }
   const isDocs = tab.url?.includes('docs.google.com');
+  if (cannotScriptPage(tab.url)) {
+    statusEl.textContent =
+      'This page can’t be read (Chrome Web Store and browser pages). Paste the text below. / 此页无法读取，请在下方粘贴。';
+    return;
+  }
   let note = '';
 
   if (mode === 'selection' && isDocs) {
