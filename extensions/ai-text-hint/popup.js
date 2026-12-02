@@ -40,7 +40,10 @@ function isOfficeLikeUrl(url = '') {
     url.includes('docs.google.com') ||
     url.includes('officeapps.live.com') ||
     url.includes('office.com') ||
-    url.includes('sharepoint.com')
+    url.includes('sharepoint.com') ||
+    url.includes('word.cloud.microsoft') ||
+    url.includes('excel.cloud.microsoft') ||
+    url.includes('powerpoint.cloud.microsoft')
   );
 }
 
@@ -163,6 +166,19 @@ async function sessionSelectionForTab(tabId) {
   return slopCapture.text || '';
 }
 
+function pickBestFrameText(results, mode) {
+  const texts = results
+    .map((row) => String(row?.result ?? '').trim())
+    .filter((t) => t.length > 0);
+  if (!texts.length) return '';
+  if (texts.length === 1) return texts[0];
+  texts.sort((a, b) => b.length - a.length);
+  if (mode === 'page' && texts.length >= 2 && texts[0].length > texts[1].length * 4 && texts[1].length >= 80) {
+    return texts[1];
+  }
+  return texts[0];
+}
+
 async function extractFromTab(tabId, mode) {
   let results;
   try {
@@ -170,48 +186,107 @@ async function extractFromTab(tabId, mode) {
       target: { tabId, allFrames: true },
       world: 'MAIN',
       func: (pickMode) => {
-      const clean = (s) => s.replace(/\s+/g, ' ').trim();
-      const pickSelectionText = () =>
-        clean(window.getSelection?.()?.toString?.() ?? '').slice(0, 8000);
-      const pickArticleText = () => {
-        const selectors = [
-          '.kix-appview-editor',
-          '.kix-page-content-wrapper',
-          '.WACViewPanel_EditingElement',
-          '.PageContent',
-          '[data-automation-id="contentEditableRegion"]',
-          '.od-FieldRenderer-text',
-          'article',
-          'main',
-          '[role="textbox"]',
-        ];
-        for (const sel of selectors) {
-          const el = document.querySelector(sel);
-          const t = clean(el?.innerText ?? '');
-          if (t.length > 80) return t.slice(0, 12000);
-        }
-        let best = '';
-        for (const root of [document.body].filter(Boolean)) {
-          const t = clean(root.innerText ?? '');
-          if (t.length > best.length) best = t;
-        }
-        return best.slice(0, 12000);
-      };
-      const text =
-        pickMode === 'selection' ? pickSelectionText() : pickArticleText();
-      return text;
+        const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+        const href = location.href;
+        const host = location.hostname;
+
+        const pickSelectionText = () => {
+          let best = clean(window.getSelection?.()?.toString?.() ?? '');
+          const fromField = (el) => {
+            if (!el || el.selectionStart == null || el.selectionEnd == null) return '';
+            const a = el.selectionStart;
+            const b = el.selectionEnd;
+            if (b <= a) return '';
+            return clean(el.value.slice(a, b));
+          };
+          const ae = document.activeElement;
+          const activePick = fromField(ae);
+          if (activePick.length > best.length) best = activePick;
+          for (const el of document.querySelectorAll('textarea, input[type="text"], input:not([type])')) {
+            const t = fromField(el);
+            if (t.length > best.length) best = t;
+          }
+          return best.slice(0, 8000);
+        };
+
+        const pickGoogleDocsArticle = () => {
+          const editor = document.querySelector('.kix-appview-editor');
+          if (!editor) return '';
+          const lines = [];
+          editor.querySelectorAll('.kix-lineview, .kix-paragraphrenderer').forEach((el) => {
+            const line = clean(el.innerText ?? '');
+            if (line) lines.push(line);
+          });
+          if (lines.length) return lines.join(' ').slice(0, 12000);
+          const pages = editor.querySelectorAll('.kix-page-content-wrapper');
+          if (pages.length) {
+            return clean(Array.from(pages, (p) => p.innerText).join(' ')).slice(0, 12000);
+          }
+          return clean(editor.innerText ?? '').slice(0, 12000);
+        };
+
+        const pickOfficeArticle = () => {
+          const sels = [
+            '.WACViewPanel_EditingElement',
+            '.PageContent',
+            '[data-automation-id="contentEditableRegion"]',
+            '.WordSection1',
+            'div[role="textbox"]',
+            '.OutlineElement',
+            '.RTEContent',
+          ];
+          let best = '';
+          for (const sel of sels) {
+            document.querySelectorAll(sel).forEach((el) => {
+              const t = clean(el.innerText ?? '');
+              if (t.length > best.length) best = t;
+            });
+          }
+          return best.slice(0, 12000);
+        };
+
+        const pickGenericArticle = () => {
+          const sels = [
+            'article',
+            'main',
+            '[role="main"]',
+            '.entry-content',
+            '.post-content',
+            '#content',
+          ];
+          for (const sel of sels) {
+            const el = document.querySelector(sel);
+            const t = clean(el?.innerText ?? '');
+            if (t.length > 80) return t.slice(0, 12000);
+          }
+          return clean(document.body?.innerText ?? '').slice(0, 12000);
+        };
+
+        const pickArticleText = () => {
+          if (host === 'docs.google.com' && href.includes('/document')) {
+            const d = pickGoogleDocsArticle();
+            if (d.length) return d;
+          }
+          if (
+            host.includes('officeapps.live.com') ||
+            host.includes('office.com') ||
+            host.includes('sharepoint.com') ||
+            host.includes('cloud.microsoft')
+          ) {
+            const o = pickOfficeArticle();
+            if (o.length) return o;
+          }
+          return pickGenericArticle();
+        };
+
+        return pickMode === 'selection' ? pickSelectionText() : pickArticleText();
       },
       args: [mode],
     });
   } catch {
     return '';
   }
-  let best = '';
-  for (const row of results) {
-    const t = row?.result ?? '';
-    if (t.length > best.length) best = t;
-  }
-  return best;
+  return pickBestFrameText(results || [], mode);
 }
 
 async function analyzeAndShow(text, statusNote) {
@@ -232,12 +307,12 @@ async function runInPage(mode) {
   const isDocs = tab.url?.includes('docs.google.com');
   let note = '';
 
-  if (mode === 'selection' && isDocs) {
+  if (mode === 'selection') {
     const cached = await sessionSelectionForTab(tab.id);
-    if (cached.length >= 80) {
+    if (contentEnough(cached)) {
       await analyzeAndShow(
         cached,
-        'Used selection saved before popup (Google Docs). / 已用 Docs 里选中后缓存的文字。',
+        'Used selection saved before popup opened. / 已用打开弹窗前缓存的选中文字。',
       );
       return;
     }
@@ -250,10 +325,10 @@ async function runInPage(mode) {
     if (cached.length > text.length) {
       text = cached;
       note =
-        'Used saved selection for this tab (Docs/Office). / 已用本标签页缓存选中文字。';
-    } else if (text.length < 80 && (isDocs || tab.url?.includes('office'))) {
+        'Used saved selection for this tab. / 已用本标签页缓存选中文字。';
+    } else if (!contentEnough(text) && (isDocs || tab.url?.includes('office'))) {
       note =
-        'Docs: select text on the page first, then open popup → Analyze selection. Or paste below. / 先选中再开弹窗，或粘贴。';
+        'Select on the page first, then open popup → Analyze selection. Or paste below. / 先选中再开弹窗，或粘贴。';
     }
   }
   await analyzeAndShow(text, note);
@@ -264,7 +339,7 @@ async function runPasted() {
   statusEl.textContent = '';
   await analyzeAndShow(
     text,
-    text.length >= 80
+    contentEnough(text)
       ? 'Analyzed from paste (nothing sent online). / 已分析粘贴内容。'
       : 'Paste at least ~80 characters. / 至少需要约 80 字。',
   );
