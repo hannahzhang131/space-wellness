@@ -43,7 +43,15 @@ function isOfficeLikeUrl(url = '') {
     url.includes('sharepoint.com') ||
     url.includes('word.cloud.microsoft') ||
     url.includes('excel.cloud.microsoft') ||
-    url.includes('powerpoint.cloud.microsoft')
+    url.includes('powerpoint.cloud.microsoft') ||
+    url.includes('cloud.microsoft')
+  );
+}
+
+function isChromeWebStoreUrl(url = '') {
+  return (
+    url.includes('chromewebstore.google.com') ||
+    url.includes('chrome.google.com/webstore')
   );
 }
 
@@ -166,11 +174,33 @@ async function sessionSelectionForTab(tabId) {
   return slopCapture.text || '';
 }
 
-function pickBestFrameText(results, mode) {
-  const texts = results
-    .map((row) => String(row?.result ?? '').trim())
-    .filter((t) => t.length > 0);
-  if (!texts.length) return '';
+function normalizeFrameRows(results) {
+  return (results || [])
+    .map((row) => row?.result)
+    .filter((r) => r != null)
+    .map((r) => {
+      if (typeof r === 'string') {
+        const text = r.trim();
+        return text ? { text, office: 0 } : null;
+      }
+      const text = String(r.text ?? '').trim();
+      if (!text) return null;
+      return { text, office: Number(r.office) || 0 };
+    })
+    .filter(Boolean);
+}
+
+function pickBestFrameText(results, mode, tabUrl = '') {
+  const rows = normalizeFrameRows(results);
+  if (!rows.length) return '';
+  const isOffice = isOfficeLikeUrl(tabUrl);
+
+  if (isOffice) {
+    rows.sort((a, b) => b.office - a.office || b.text.length - a.text.length);
+    return rows[0].text;
+  }
+
+  const texts = rows.map((r) => r.text);
   if (texts.length === 1) return texts[0];
   texts.sort((a, b) => b.length - a.length);
   if (mode === 'page' && texts.length >= 2 && texts[0].length > texts[1].length * 4 && texts[1].length >= 80) {
@@ -179,7 +209,7 @@ function pickBestFrameText(results, mode) {
   return texts[0];
 }
 
-async function extractFromTab(tabId, mode) {
+async function extractFromTab(tabId, mode, tabUrl = '') {
   let results;
   try {
     results = await chrome.scripting.executeScript({
@@ -190,6 +220,14 @@ async function extractFromTab(tabId, mode) {
         const href = location.href;
         const host = location.hostname;
 
+        const walkRoots = (root, visit) => {
+          if (!root) return;
+          visit(root);
+          root.querySelectorAll('*').forEach((el) => {
+            if (el.shadowRoot) walkRoots(el.shadowRoot, visit);
+          });
+        };
+
         const pickSelectionText = () => {
           let best = clean(window.getSelection?.()?.toString?.() ?? '');
           const fromField = (el) => {
@@ -197,15 +235,17 @@ async function extractFromTab(tabId, mode) {
             const a = el.selectionStart;
             const b = el.selectionEnd;
             if (b <= a) return '';
-            return clean(el.value.slice(a, b));
+            return clean(String(el.value || '').slice(a, b));
           };
-          const ae = document.activeElement;
-          const activePick = fromField(ae);
-          if (activePick.length > best.length) best = activePick;
-          for (const el of document.querySelectorAll('textarea, input[type="text"], input:not([type])')) {
-            const t = fromField(el);
-            if (t.length > best.length) best = t;
-          }
+          walkRoots(document, (root) => {
+            const ae = root.activeElement;
+            const activePick = fromField(ae);
+            if (activePick.length > best.length) best = activePick;
+            root.querySelectorAll('textarea, input[type="text"], input:not([type])').forEach((el) => {
+              const t = fromField(el);
+              if (t.length > best.length) best = t;
+            });
+          });
           return best.slice(0, 8000);
         };
 
@@ -226,22 +266,48 @@ async function extractFromTab(tabId, mode) {
         };
 
         const pickOfficeArticle = () => {
-          const sels = [
-            '.WACViewPanel_EditingElement',
-            '.PageContent',
-            '[data-automation-id="contentEditableRegion"]',
-            '.WordSection1',
-            'div[role="textbox"]',
-            '.OutlineElement',
-            '.RTEContent',
-          ];
           let best = '';
-          for (const sel of sels) {
-            document.querySelectorAll(sel).forEach((el) => {
-              const t = clean(el.innerText ?? '');
-              if (t.length > best.length) best = t;
+          const consider = (el) => {
+            const t = clean(el.innerText || el.textContent || '');
+            if (t.length > best.length) best = t;
+          };
+          walkRoots(document, (root) => {
+            const sels = [
+              '#WACViewPanel_EditingElement',
+              '.WACViewPanel_EditingElement',
+              '.PageContent',
+              '[data-automation-id="contentEditableRegion"]',
+              '.WordSection1',
+              '[role="document"]',
+              '.OutlineElement',
+              '.RTEContent',
+              '[class*="Paragraph"]',
+            ];
+            for (const sel of sels) {
+              root.querySelectorAll(sel).forEach(consider);
+            }
+            root.querySelectorAll('[contenteditable="true"], [role="textbox"]').forEach(consider);
+            const paras = [];
+            root.querySelectorAll('[data-ccp-parastyle]').forEach((el) => {
+              const t = clean(el.textContent ?? '');
+              if (t.length > 8) paras.push(t);
             });
-          }
+            if (paras.length) {
+              const joined = clean(paras.join(' '));
+              if (joined.length > best.length) best = joined;
+            }
+            if (!paras.length) {
+              const runs = [];
+              root.querySelectorAll('[data-ccp-charstyle]').forEach((el) => {
+                const p = el.textContent;
+                if (p) runs.push(p);
+              });
+              if (runs.length) {
+                const joined = clean(runs.join(''));
+                if (joined.length > best.length) best = joined;
+              }
+            }
+          });
           return best.slice(0, 12000);
         };
 
@@ -286,7 +352,7 @@ async function extractFromTab(tabId, mode) {
   } catch {
     return '';
   }
-  return pickBestFrameText(results || [], mode);
+  return pickBestFrameText(results || [], mode, tabUrl);
 }
 
 async function analyzeAndShow(text, statusNote) {
@@ -320,17 +386,41 @@ async function runInPage(mode) {
 
   let text = await extractFromTab(tab.id, mode);
 
+  const url = tab.url || '';
+  const office = isOfficeLikeUrl(url);
+  const storePage =
+    url.includes('chromewebstore.google.com') ||
+    url.includes('chrome.google.com/webstore');
+
   if (mode === 'selection') {
     const cached = await sessionSelectionForTab(tab.id);
     if (cached.length > text.length) {
       text = cached;
       note =
         'Used saved selection for this tab. / 已用本标签页缓存选中文字。';
-    } else if (!contentEnough(text) && (isDocs || tab.url?.includes('office'))) {
+    } else if (!contentEnough(text) && (isDocs || office || storePage)) {
       note =
-        'Select on the page first, then open popup → Analyze selection. Or paste below. / 先选中再开弹窗，或粘贴。';
+        'Select on the page first, then open popup → Analyze selection. Or Cmd+C → paste below. / 先选中再开弹窗，或复制粘贴。';
     }
   }
+
+  if (mode === 'page' && !contentEnough(text)) {
+    const cached = await sessionSelectionForTab(tab.id);
+    if (cached.length > text.length) text = cached;
+  }
+
+  if (!contentEnough(text) && (storePage || office)) {
+    const pasteBox = document.getElementById('paste-box');
+    if (pasteBox) pasteBox.open = true;
+    if (!note && storePage) {
+      note =
+        'Chrome Dashboard often blocks reading — Cmd+C → paste below. / 开发者后台常无法直接读取，请复制粘贴。';
+    } else if (!note && office) {
+      note =
+        'Could not read Word/Office — select before opening popup, or Cmd+C → paste below. / 未能读取，请先选中或粘贴。';
+    }
+  }
+
   await analyzeAndShow(text, note);
 }
 
