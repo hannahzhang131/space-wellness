@@ -8,7 +8,7 @@ const runHintEl = document.getElementById('run-hint');
 const statsEl = document.getElementById('stats');
 const matchesEl = document.getElementById('matches');
 const upgradeBtn = document.getElementById('upgrade');
-const upgradeBlurb = document.getElementById('upgrade-blurb');
+const upgradeBlock = document.getElementById('upgrade-block');
 const statusEl = document.getElementById('status');
 const proBadge = document.getElementById('pro-badge');
 const highlightBtn = document.getElementById('highlight');
@@ -35,8 +35,7 @@ function renderReport(report) {
     runHintEl.classList.add('hidden');
     statsEl.textContent = '';
     matchesEl.innerHTML = '';
-    upgradeBtn.classList.add('hidden');
-    upgradeBlurb.classList.add('hidden');
+    setUpgradeVisible(false);
     return;
   }
 
@@ -81,16 +80,14 @@ function renderReport(report) {
 
   matchesEl.innerHTML = html;
 
-  if (!pro) {
-    upgradeBtn.classList.remove('hidden');
-    upgradeBlurb.classList.remove('hidden');
-  } else {
-    upgradeBtn.classList.add('hidden');
-    upgradeBlurb.classList.add('hidden');
-  }
+  setUpgradeVisible(!pro);
 
   highlightBtn.disabled = !pro || buildHighlightTerms(report).length === 0;
   copyBtn.disabled = !pro;
+}
+
+function setUpgradeVisible(show) {
+  if (upgradeBlock) upgradeBlock.classList.toggle('hidden', !show);
 }
 
 function escapeHtml(s) {
@@ -322,9 +319,16 @@ document.getElementById('open-options').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
 });
-upgradeBtn.addEventListener('click', async () => {
-  await openUpgradePage();
-  statusEl.textContent = 'Complete payment in the tab, then reopen this popup.';
-});
+if (upgradeBtn) {
+  upgradeBtn.addEventListener('click', async () => {
+    statusEl.textContent = 'Opening checkout…';
+    try {
+      await openUpgradePage();
+      statusEl.textContent = 'Complete payment in the tab, then reopen this popup.';
+    } catch {
+      statusEl.textContent = 'Could not open checkout — try again or Settings → Upgrade.';
+    }
+  });
+}
 
 void loadContext();

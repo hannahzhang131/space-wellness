@@ -29,12 +29,14 @@
     <p id="rhythm" class="rhythm"></p>
     <p id="run-hint" class="run-hint hidden"></p>
     <p class="stats" id="stats"></p>
-    <div id="matches" class="matches"></div>
-    <p id="upgrade-blurb" class="upgrade-blurb hidden">
-      Pro ($4.99 one-time): full phrase &amp; transition lists, on-page highlight, copy report, custom blocklist.
-      <span class="upgrade-blurb-zh">一次付费：完整清单、页内高亮、复制报告、自定义词表。</span>
-    </p>
-    <button type="button" id="upgrade" class="upgrade secondary hidden">Upgrade — pay in browser</button>
+    <div id="matches" class="matches matches-scroll"></div>
+    <div id="upgrade-block" class="upgrade-block hidden">
+      <p id="upgrade-blurb" class="upgrade-blurb">
+        Pro ($4.99 once): full lists, highlight, copy report, custom blocklist.
+        <span class="upgrade-blurb-zh">完整清单 · 高亮 · 复制 · 自定义词表</span>
+      </p>
+      <button type="button" id="upgrade" class="upgrade secondary">Upgrade — pay in browser</button>
+    </div>
     <div class="actions">
       <button type="button" id="highlight" class="secondary pro-only hidden" disabled>Highlight on page</button>
       <button type="button" id="copy" class="secondary pro-only hidden" disabled>Copy report</button>
