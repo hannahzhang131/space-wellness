@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI Pattern & Slop Checker (Local & Private)",
-  "version": "0.3.0",
+  "version": "0.3.11",
   "description": "Spot slop clichés & robotic rhythm on any page—on-device. EN + 中文 patterns. Text never uploads.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -21,15 +21,32 @@
     "page": "options.html",
     "open_in_tab": false
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["main-selection-bridge-page.js"],
+      "matches": [
+        "https://docs.google.com/*",
+        "https://*.officeapps.live.com/*",
+        "https://*.office.com/*",
+        "https://*.sharepoint.com/*",
+        "https://word.cloud.microsoft/*",
+        "https://excel.cloud.microsoft/*",
+        "https://powerpoint.cloud.microsoft/*",
+        "https://*.cloud.microsoft/*"
+      ]
+    }
+  ],
   "content_scripts": [
     {
       "matches": [
         "https://docs.google.com/*",
         "https://*.officeapps.live.com/*",
         "https://*.office.com/*",
+        "https://*.sharepoint.com/*",
         "https://word.cloud.microsoft/*",
         "https://excel.cloud.microsoft/*",
-        "https://*.sharepoint.com/*"
+        "https://powerpoint.cloud.microsoft/*",
+        "https://*.cloud.microsoft/*"
       ],
       "js": ["selection-bridge.js"],
       "run_at": "document_idle",

@@ -8,5 +8,7 @@ function isProUnlocked() {
 }
 
 function openUpgradePage() {
-  return chrome.runtime.sendMessage({ type: 'slopOpenPayment' });
+  return chrome.runtime.sendMessage({ type: 'slopOpenPayment' }).then((r) => {
+    if (!r?.ok) throw new Error('payment page failed');
+  });
 }
