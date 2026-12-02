@@ -148,8 +148,20 @@ button:disabled {
   padding-left: 18px;
 }
 
+.upgrade-blurb {
+  margin: 10px 0 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #3d3a34;
+}
+.upgrade-blurb-zh {
+  display: block;
+  margin-top: 4px;
+  color: #5c574f;
+}
+
 .upgrade {
-  margin: 8px 0 0;
+  margin: 0;
   font-size: 11px;
 }
 

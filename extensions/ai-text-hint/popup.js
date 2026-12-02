@@ -8,6 +8,7 @@ const runHintEl = document.getElementById('run-hint');
 const statsEl = document.getElementById('stats');
 const matchesEl = document.getElementById('matches');
 const upgradeBtn = document.getElementById('upgrade');
+const upgradeBlurb = document.getElementById('upgrade-blurb');
 const statusEl = document.getElementById('status');
 const proBadge = document.getElementById('pro-badge');
 const highlightBtn = document.getElementById('highlight');
@@ -35,6 +36,7 @@ function renderReport(report) {
     statsEl.textContent = '';
     matchesEl.innerHTML = '';
     upgradeBtn.classList.add('hidden');
+    upgradeBlurb.classList.add('hidden');
     return;
   }
 
@@ -61,6 +63,9 @@ function renderReport(report) {
   } else {
     html += '<p>No built-in slop phrases matched.</p>';
   }
+  if (!pro && phrases.length > freeLimit) {
+    html += `<p class="fine">Showing ${freeLimit} of ${phrases.length} matched phrases in Free.</p>`;
+  }
 
   if (pro && report.transitionHits.length) {
     html += '<h3>Transitions</h3><ul>';
@@ -78,8 +83,10 @@ function renderReport(report) {
 
   if (!pro) {
     upgradeBtn.classList.remove('hidden');
+    upgradeBlurb.classList.remove('hidden');
   } else {
     upgradeBtn.classList.add('hidden');
+    upgradeBlurb.classList.add('hidden');
   }
 
   highlightBtn.disabled = !pro || buildHighlightTerms(report).length === 0;
