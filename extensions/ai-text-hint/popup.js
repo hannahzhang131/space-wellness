@@ -35,6 +35,10 @@ function hidePopupHighlight() {
   if (body) body.innerHTML = '';
 }
 
+function isGoogleDocsDocument(url = '') {
+  return url.includes('docs.google.com') && url.includes('/document');
+}
+
 function isOfficeLikeUrl(url = '') {
   return (
     url.includes('docs.google.com') ||
@@ -185,7 +189,11 @@ function normalizeFrameRows(results) {
       }
       const text = String(r.text ?? '').trim();
       if (!text) return null;
-      return { text, office: Number(r.office) || 0 };
+      return {
+        text,
+        office: Number(r.office) || 0,
+        docs: Number(r.docs) || 0,
+      };
     })
     .filter(Boolean);
 }
@@ -193,7 +201,20 @@ function normalizeFrameRows(results) {
 function pickBestFrameText(results, mode, tabUrl = '') {
   const rows = normalizeFrameRows(results);
   if (!rows.length) return '';
-  const isOffice = isOfficeLikeUrl(tabUrl);
+
+  if (isGoogleDocsDocument(tabUrl) && mode === 'page') {
+    const editorFrames = rows.filter((r) => r.docs);
+    if (editorFrames.length) {
+      editorFrames.sort((a, b) => b.text.length - a.text.length);
+      return editorFrames[0].text;
+    }
+    const texts = rows.map((r) => r.text).filter((t) => t.length >= 80);
+    if (!texts.length) return '';
+    texts.sort((a, b) => a.length - b.length);
+    return texts[0];
+  }
+
+  const isOffice = isOfficeLikeUrl(tabUrl) && !isGoogleDocsDocument(tabUrl);
 
   if (isOffice) {
     rows.sort((a, b) => b.office - a.office || b.text.length - a.text.length);
@@ -341,6 +362,7 @@ async function extractFromTab(tabId, mode, tabUrl = '') {
           if (host === 'docs.google.com' && href.includes('/document')) {
             const d = pickGoogleDocsArticle();
             if (d.length) return d;
+            return '';
           }
           if (
             host.includes('officeapps.live.com') ||
@@ -372,7 +394,15 @@ async function extractFromTab(tabId, mode, tabUrl = '') {
         };
 
         const text = pickMode === 'selection' ? pickSelectionText() : pickArticleText();
-        return { text, office: scoreOfficeFrame() };
+        const docsEditor =
+          pickMode === 'page' &&
+          host === 'docs.google.com' &&
+          href.includes('/document') &&
+          text.length > 0 &&
+          !!document.querySelector('.kix-appview-editor')
+            ? 1
+            : 0;
+        return { text, office: scoreOfficeFrame(), docs: docsEditor };
       },
       args: [mode],
     });
