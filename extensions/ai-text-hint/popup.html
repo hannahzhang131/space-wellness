@@ -18,9 +18,13 @@
   <button type="button" id="page" class="primary">Analyze page article</button>
   <button type="button" id="selection" class="secondary">Analyze selection</button>
   <details class="paste-box" id="paste-box">
-    <summary>Paste text</summary>
-    <p class="fine">For Docs, Word, Excel, or pages that can’t be read. Select → <strong>Cmd+C</strong> → paste below.</p>
+    <summary>Docs / Word / Excel online</summary>
+    <p class="fine">Select text → <strong>Cmd+C</strong> → paste below (most reliable).</p>
     <textarea id="paste" rows="4" placeholder="Paste paragraph here…"></textarea>
+    <div id="hl-preview" class="hl-preview hidden">
+      <p id="hl-preview-note" class="fine"></p>
+      <div id="hl-preview-body" class="hl-preview-body"></div>
+    </div>
     <button type="button" id="paste-analyze" class="secondary">Analyze pasted text</button>
   </details>
 

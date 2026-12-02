@@ -95,6 +95,29 @@ button:disabled {
 
 .paste-box .fine { margin: 0 0 6px; }
 
+.hl-preview {
+  margin: 0 0 6px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.hl-preview-body {
+  max-height: 120px;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.hl-preview-body mark.slop-hl {
+  background: #ffe566;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+
 .results {
   margin-top: 4px;
   padding: 10px;

@@ -1,4 +1,5 @@
 let lastReport = null;
+let lastAnalyzedText = '';
 let pro = false;
 
 const resultsEl = document.getElementById('results');
@@ -27,7 +28,52 @@ async function loadContext() {
   });
 }
 
+function hidePopupHighlight() {
+  const preview = document.getElementById('hl-preview');
+  const body = document.getElementById('hl-preview-body');
+  if (preview) preview.classList.add('hidden');
+  if (body) body.innerHTML = '';
+}
+
+function isOfficeLikeUrl(url = '') {
+  return (
+    url.includes('docs.google.com') ||
+    url.includes('officeapps.live.com') ||
+    url.includes('office.com') ||
+    url.includes('sharepoint.com')
+  );
+}
+
+function highlightHtmlInPopup(escapedText, terms) {
+  const escaped = terms.map((p) =>
+    p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+  );
+  if (!escaped.length) return escapedText;
+  const regex = new RegExp(escaped.join('|'), 'gi');
+  return escapedText.replace(regex, (m) => `<mark class="slop-hl">${m}</mark>`);
+}
+
+function showPopupHighlight(terms, note) {
+  const pasteBox = document.getElementById('paste-box');
+  if (pasteBox) pasteBox.open = true;
+  const preview = document.getElementById('hl-preview');
+  const body = document.getElementById('hl-preview-body');
+  const noteEl = document.getElementById('hl-preview-note');
+  const text = lastAnalyzedText.slice(0, 12000);
+  if (!preview || !body || !text) {
+    statusEl.textContent =
+      'No text to highlight — analyze the page or paste below first. / 请先分析或粘贴文字。';
+    return;
+  }
+  if (noteEl) noteEl.textContent = note;
+  body.innerHTML = highlightHtmlInPopup(escapeHtml(text), terms);
+  preview.classList.remove('hidden');
+  const paste = document.getElementById('paste');
+  if (paste && !paste.value.trim()) paste.value = text.slice(0, 8000);
+}
+
 function renderReport(report) {
+  hidePopupHighlight();
   if (report.short || report.score === null) {
     resultsEl.classList.remove('hidden');
     scoreEl.textContent = report.lines?.[0] ?? 'Too little text.';
@@ -117,21 +163,13 @@ async function sessionSelectionForTab(tabId) {
   return slopCapture.text || '';
 }
 
-function cannotScriptPage(url = '') {
-  return (
-    !/^https?:/i.test(url) ||
-    url.includes('chromewebstore.google.com') ||
-    url.includes('chrome.google.com/webstore')
-  );
-}
-
 async function extractFromTab(tabId, mode) {
   let results;
   try {
     results = await chrome.scripting.executeScript({
-    target: { tabId, allFrames: true },
-    world: 'MAIN',
-    func: (pickMode) => {
+      target: { tabId, allFrames: true },
+      world: 'MAIN',
+      func: (pickMode) => {
       const clean = (s) => s.replace(/\s+/g, ' ').trim();
       const pickSelectionText = () =>
         clean(window.getSelection?.()?.toString?.() ?? '').slice(0, 8000);
@@ -162,8 +200,8 @@ async function extractFromTab(tabId, mode) {
       const text =
         pickMode === 'selection' ? pickSelectionText() : pickArticleText();
       return text;
-    },
-    args: [mode],
+      },
+      args: [mode],
     });
   } catch {
     return '';
@@ -177,6 +215,7 @@ async function extractFromTab(tabId, mode) {
 }
 
 async function analyzeAndShow(text, statusNote) {
+  lastAnalyzedText = text;
   const customPhrases = await loadContext();
   lastReport = analyzeText(text, { customPhrases });
   renderReport(lastReport);
@@ -191,13 +230,6 @@ async function runInPage(mode) {
     return;
   }
   const isDocs = tab.url?.includes('docs.google.com');
-  if (cannotScriptPage(tab.url)) {
-    const pasteBox = document.getElementById('paste-box');
-    if (pasteBox) pasteBox.open = true;
-    statusEl.textContent =
-      'This page can’t be read. Use Paste text above. / 此页无法读取，请用上方 Paste text。';
-    return;
-  }
   let note = '';
 
   if (mode === 'selection' && isDocs) {
@@ -246,16 +278,17 @@ async function highlightOnPage() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) return;
   const u = tab.url || '';
-  if (
-    u.includes('docs.google.com') ||
-    u.includes('officeapps.live.com') ||
-    u.includes('office.com') ||
-    u.includes('sharepoint.com')
-  ) {
-    statusEl.textContent =
-      'Highlight not supported in Docs/Office online — use Copy report.';
+  if (isOfficeLikeUrl(u)) {
+    const note =
+      'Can’t highlight inside Docs/Office — matches shown below in this box. You can still copy/paste here. / 无法在文档页内高亮，已在下方框内标出。';
+    statusEl.textContent = 'Highlighted in popup (not on the page). / 已在弹窗内高亮。';
+    showPopupHighlight(
+      terms,
+      note,
+    );
     return;
   }
+  try {
   await chrome.scripting.executeScript({
     target: { tabId: tab.id },
     world: 'MAIN',
@@ -317,6 +350,13 @@ async function highlightOnPage() {
     args: [terms],
   });
   statusEl.textContent = 'Highlighted (reload page to clear).';
+  } catch {
+    showPopupHighlight(
+      terms,
+      'This page can’t be highlighted in-place — matches shown below. / 此页无法在页内高亮，见下方框。',
+    );
+    statusEl.textContent = 'Highlighted in popup (page blocked). / 已在弹窗内高亮。';
+  }
 }
 
 document.getElementById('page').addEventListener('click', () => void runInPage('page'));
