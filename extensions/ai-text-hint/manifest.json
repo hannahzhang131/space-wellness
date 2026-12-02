@@ -19,7 +19,8 @@
     "https://*.sharepoint.com/*",
     "https://word.cloud.microsoft/*",
     "https://excel.cloud.microsoft/*",
-    "https://powerpoint.cloud.microsoft/*"
+    "https://powerpoint.cloud.microsoft/*",
+    "https://*.cloud.microsoft/*"
   ],
   "background": { "service_worker": "background.js" },
   "content_security_policy": {

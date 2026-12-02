@@ -231,20 +231,29 @@ async function extractFromTab(tabId, mode, tabUrl = '') {
         const pickSelectionText = () => {
           let best = clean(window.getSelection?.()?.toString?.() ?? '');
           const fromField = (el) => {
-            if (!el || el.selectionStart == null || el.selectionEnd == null) return '';
-            const a = el.selectionStart;
-            const b = el.selectionEnd;
-            if (b <= a) return '';
-            return clean(String(el.value || '').slice(a, b));
+            if (!el) return '';
+            if (el.selectionStart != null && el.selectionEnd != null) {
+              const a = el.selectionStart;
+              const b = el.selectionEnd;
+              if (b > a) return clean(String(el.value || '').slice(a, b));
+            }
+            if (el.isContentEditable || el.getAttribute?.('contenteditable') === 'true') {
+              return clean(window.getSelection?.()?.toString?.() ?? '');
+            }
+            return '';
           };
           walkRoots(document, (root) => {
             const ae = root.activeElement;
             const activePick = fromField(ae);
             if (activePick.length > best.length) best = activePick;
-            root.querySelectorAll('textarea, input[type="text"], input:not([type])').forEach((el) => {
-              const t = fromField(el);
-              if (t.length > best.length) best = t;
-            });
+            root
+              .querySelectorAll(
+                'textarea, input[type="text"], input:not([type]), [contenteditable="true"], [contenteditable=""]',
+              )
+              .forEach((el) => {
+                const t = fromField(el);
+                if (t.length > best.length) best = t;
+              });
           });
           return best.slice(0, 8000);
         };
@@ -345,7 +354,25 @@ async function extractFromTab(tabId, mode, tabUrl = '') {
           return pickGenericArticle();
         };
 
-        return pickMode === 'selection' ? pickSelectionText() : pickArticleText();
+        const scoreOfficeFrame = () => {
+          const markers = [
+            '.WACViewPanel_EditingElement',
+            '[data-ccp-charstyle]',
+            '[data-ccp-parastyle]',
+            '.WordSection1',
+            '[data-automation-id="contentEditableRegion"]',
+            'div[role="textbox"]',
+          ];
+          let score = 0;
+          for (const sel of markers) {
+            const n = document.querySelectorAll(sel).length;
+            if (n) score += 8 + Math.min(n, 40);
+          }
+          return score;
+        };
+
+        const text = pickMode === 'selection' ? pickSelectionText() : pickArticleText();
+        return { text, office: scoreOfficeFrame() };
       },
       args: [mode],
     });
@@ -384,9 +411,8 @@ async function runInPage(mode) {
     }
   }
 
-  let text = await extractFromTab(tab.id, mode);
-
   const url = tab.url || '';
+  let text = await extractFromTab(tab.id, mode, url);
   const office = isOfficeLikeUrl(url);
   const storePage =
     url.includes('chromewebstore.google.com') ||
@@ -404,9 +430,14 @@ async function runInPage(mode) {
     }
   }
 
-  if (mode === 'page' && !contentEnough(text)) {
+  if (!contentEnough(text)) {
     const cached = await sessionSelectionForTab(tab.id);
-    if (cached.length > text.length) text = cached;
+    if (contentEnough(cached)) {
+      text = cached;
+      if (!note) note = 'Used saved selection for this tab. / 已用本标签页缓存选中文字。';
+    } else if (mode === 'page' && cached.length > text.length) {
+      text = cached;
+    }
   }
 
   if (!contentEnough(text) && (storePage || office)) {

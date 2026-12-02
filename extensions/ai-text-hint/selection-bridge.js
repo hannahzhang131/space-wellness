@@ -21,6 +21,7 @@ function needsMainWorldBridge() {
   if (host === 'docs.google.com' && path.includes('/document')) return true;
   if (host.includes('cloud.microsoft')) return true;
   if (
+    host === 'office.com' ||
     host.includes('officeapps.live.com') ||
     host.includes('sharepoint.com') ||
     host.endsWith('.office.com') ||
