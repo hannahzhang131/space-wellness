@@ -132,6 +132,9 @@ function analyzeText(text, options = {}) {
       score: null,
       short: true,
       lines: ['Need at least ~80 characters. / 至少需要约 80 个字符。'],
+      hitPhrases: [],
+      transitionHits: [],
+      customHits: [],
     };
   }
   const hitPhrases = findPhraseHits(text, allPhrases);
@@ -189,5 +192,8 @@ function analyzeText(text, options = {}) {
 }
 
 function buildHighlightTerms(report) {
-  return [...report.hitPhrases, ...report.transitionHits].slice(0, 40);
+  if (!report || report.short || report.score === null) return [];
+  const phrases = Array.isArray(report.hitPhrases) ? report.hitPhrases : [];
+  const transitions = Array.isArray(report.transitionHits) ? report.transitionHits : [];
+  return [...phrases, ...transitions].slice(0, 40);
 }
