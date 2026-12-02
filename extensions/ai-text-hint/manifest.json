@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI Pattern & Slop Checker (Local & Private)",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "description": "Spot slop clichés & robotic rhythm on any page—on-device. EN + 中文 patterns. Text never uploads.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -13,15 +13,6 @@
     "default_popup": "popup.html"
   },
   "permissions": ["activeTab", "scripting", "storage"],
-  "host_permissions": [
-    "https://*.officeapps.live.com/*",
-    "https://*.office.com/*",
-    "https://*.sharepoint.com/*",
-    "https://word.cloud.microsoft/*",
-    "https://excel.cloud.microsoft/*",
-    "https://powerpoint.cloud.microsoft/*",
-    "https://*.cloud.microsoft/*"
-  ],
   "background": { "service_worker": "background.js" },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https://extensionpay.com https://*.stripe.com"
@@ -33,12 +24,30 @@
   "web_accessible_resources": [
     {
       "resources": ["main-selection-bridge-page.js"],
-      "matches": ["<all_urls>"]
+      "matches": [
+        "https://docs.google.com/*",
+        "https://*.officeapps.live.com/*",
+        "https://*.office.com/*",
+        "https://*.sharepoint.com/*",
+        "https://word.cloud.microsoft/*",
+        "https://excel.cloud.microsoft/*",
+        "https://powerpoint.cloud.microsoft/*",
+        "https://*.cloud.microsoft/*"
+      ]
     }
   ],
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*"],
+      "matches": [
+        "https://docs.google.com/*",
+        "https://*.officeapps.live.com/*",
+        "https://*.office.com/*",
+        "https://*.sharepoint.com/*",
+        "https://word.cloud.microsoft/*",
+        "https://excel.cloud.microsoft/*",
+        "https://powerpoint.cloud.microsoft/*",
+        "https://*.cloud.microsoft/*"
+      ],
       "js": ["selection-bridge.js"],
       "run_at": "document_idle",
       "all_frames": true
