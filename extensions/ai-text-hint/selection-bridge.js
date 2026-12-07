@@ -8,7 +8,12 @@ function pushSelection(text) {
     .trim()
     .slice(0, 8000);
   if (t.length < 1) return;
-  chrome.runtime.sendMessage({ type: 'captureSelection', text: t });
+  try {
+    if (!chrome.runtime?.id) return;
+    chrome.runtime.sendMessage({ type: 'captureSelection', text: t });
+  } catch {
+    /* Extension reloaded/updated; this tab still has a stale content script. */
+  }
 }
 
 function captureFromIsolated() {
