@@ -1,6 +1,9 @@
 let lastReport = null;
 let lastAnalyzedText = '';
-let pro = false;
+/** Full Pro for the current analysis (paid, or one trial used this analyze). */
+let proSession = false;
+let proPaid = false;
+let proTrialLeft = 0;
 
 const resultsEl = document.getElementById('results');
 const scoreEl = document.getElementById('score');
@@ -14,13 +17,44 @@ const statusEl = document.getElementById('status');
 const proBadge = document.getElementById('pro-badge');
 const highlightBtn = document.getElementById('highlight');
 const copyBtn = document.getElementById('copy');
+const upgradeBlurb = document.getElementById('upgrade-blurb');
+
+function proFeaturesActive() {
+  return proPaid || proSession;
+}
+
+function updateProBadge(status) {
+  if (status.paid) {
+    proBadge.textContent = 'Pro';
+    proBadge.classList.remove('hidden');
+    return;
+  }
+  if (status.trialLeft > 0) {
+    proBadge.textContent = `Pro tries: ${status.trialLeft} left`;
+    proBadge.classList.remove('hidden');
+    return;
+  }
+  proBadge.classList.add('hidden');
+}
+
+function syncProChrome(status) {
+  proPaid = status.paid;
+  proTrialLeft = status.trialLeft;
+  updateProBadge(status);
+  const showProButtons = status.paid || status.trialLeft > 0 || proSession;
+  document.querySelectorAll('.pro-only').forEach((el) => {
+    el.classList.toggle('hidden', !showProButtons);
+  });
+}
+
+async function refreshProStatus() {
+  const status = await getProStatus();
+  syncProChrome(status);
+  return status;
+}
 
 async function loadContext() {
-  pro = await isProUnlocked();
-  proBadge.classList.toggle('hidden', !pro);
-  document.querySelectorAll('.pro-only').forEach((el) => {
-    el.classList.toggle('hidden', !pro);
-  });
+  await refreshProStatus();
   return new Promise((resolve) => {
     chrome.storage.local.get(['customPhrases'], (data) => {
       resolve(Array.isArray(data.customPhrases) ? data.customPhrases : []);
@@ -112,9 +146,10 @@ function renderReport(report) {
   const b = report.breakdown;
   statsEl.textContent = `Words≈${report.words} · ${report.sentenceCount} sentences · avg ${report.avgLen.toFixed(1)} words · σ ${report.burstiness.toFixed(1)} · breakdown: phrases ${b.phraseScore} + evenness ${b.uniformity} + lists ${b.listy} + transitions ${b.transitionScore}`;
 
+  const fullPro = proFeaturesActive();
   const freeLimit = 2;
   const phrases = report.hitPhrases;
-  const showPhrases = pro ? phrases : phrases.slice(0, freeLimit);
+  const showPhrases = fullPro ? phrases : phrases.slice(0, freeLimit);
   let html = '';
   if (showPhrases.length) {
     html += '<h3>Matched slop phrases</h3><ul>';
@@ -123,17 +158,17 @@ function renderReport(report) {
   } else {
     html += '<p>No built-in slop phrases matched.</p>';
   }
-  if (!pro && phrases.length > freeLimit) {
+  if (!fullPro && phrases.length > freeLimit) {
     html += `<p class="fine">Showing ${freeLimit} of ${phrases.length} matched phrases in Free.</p>`;
   }
 
-  if (pro && report.transitionHits.length) {
+  if (fullPro && report.transitionHits.length) {
     html += '<h3>Transitions</h3><ul>';
     for (const t of report.transitionHits) html += `<li>${escapeHtml(t)}</li>`;
     html += '</ul>';
   }
 
-  if (pro && report.customHits.length) {
+  if (fullPro && report.customHits.length) {
     html += '<h3>Your custom list</h3><ul>';
     for (const c of report.customHits) html += `<li>${escapeHtml(c)}</li>`;
     html += '</ul>';
@@ -141,14 +176,33 @@ function renderReport(report) {
 
   matchesEl.innerHTML = html;
 
-  setUpgradeVisible(!pro);
+  if (proPaid) {
+    setUpgradeVisible(false);
+  } else if (fullPro) {
+    setUpgradeVisible(false);
+  } else if (proTrialLeft > 0) {
+    setUpgradeVisible(true, 'tries');
+  } else {
+    setUpgradeVisible(true, 'upgrade');
+  }
 
-  highlightBtn.disabled = !pro || buildHighlightTerms(report).length === 0;
-  copyBtn.disabled = !pro;
+  highlightBtn.disabled = !fullPro || buildHighlightTerms(report).length === 0;
+  copyBtn.disabled = !fullPro;
 }
 
-function setUpgradeVisible(show) {
-  if (upgradeBlock) upgradeBlock.classList.toggle('hidden', !show);
+function setUpgradeVisible(show, mode = 'upgrade') {
+  if (!upgradeBlock) return;
+  upgradeBlock.classList.toggle('hidden', !show);
+  if (!show || !upgradeBlurb || !upgradeBtn) return;
+  if (mode === 'tries') {
+    upgradeBlurb.innerHTML =
+      `${proTrialLeft} full Pro ${proTrialLeft === 1 ? 'run' : 'runs'} left (full lists, highlight, copy). Each <strong>Analyze</strong> on a long enough text uses one. / 剩余 ${proTrialLeft} 次完整 Pro（分析即用一次）。`;
+    upgradeBtn.classList.add('hidden');
+    return;
+  }
+  upgradeBlurb.innerHTML =
+    'Pro ($4.99 once, no subscription): full lists, highlight, copy report, custom blocklist. / 一次付费 · 无订阅。';
+  upgradeBtn.classList.remove('hidden');
 }
 
 function escapeHtml(s) {
@@ -416,6 +470,22 @@ async function analyzeAndShow(text, statusNote) {
   lastAnalyzedText = text;
   const customPhrases = await loadContext();
   lastReport = analyzeText(text, { customPhrases });
+  proSession = false;
+  const status = await getProStatus();
+  if (
+    status.paid ||
+    (!lastReport.short &&
+      lastReport.score !== null &&
+      status.trialLeft > 0)
+  ) {
+    if (status.paid) {
+      proSession = true;
+    } else {
+      const used = await consumeProTrial();
+      if (used.ok) proSession = true;
+    }
+  }
+  await refreshProStatus();
   renderReport(lastReport);
   statusEl.textContent = statusNote || '';
 }
@@ -497,7 +567,7 @@ async function runPasted() {
 }
 
 async function highlightOnPage() {
-  if (!pro || !lastReport) return;
+  if (!proFeaturesActive() || !lastReport) return;
   const terms = buildHighlightTerms(lastReport);
   if (!terms.length) return;
   statusEl.textContent = 'Highlighting…';
@@ -592,7 +662,7 @@ document
   .addEventListener('click', () => void runPasted());
 highlightBtn.addEventListener('click', () => void highlightOnPage());
 copyBtn.addEventListener('click', async () => {
-  if (!pro || !lastReport) return;
+  if (!proFeaturesActive() || !lastReport) return;
   const text = reportPlainText(lastReport);
   try {
     await navigator.clipboard.writeText(text);
@@ -611,6 +681,7 @@ if (upgradeBtn) {
     try {
       await openUpgradePage();
       statusEl.textContent = 'Complete payment in the tab, then reopen this popup.';
+      await refreshProStatus();
     } catch {
       statusEl.textContent = 'Could not open checkout — try again or Settings → Upgrade.';
     }
