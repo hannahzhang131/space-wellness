@@ -12,6 +12,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     extpay.openPaymentPage().then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
     return true;
   }
+  if (msg.type === 'slopOpenRestore') {
+    extpay.openLoginPage().then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
+    return true;
+  }
   if (msg.type !== 'captureSelection' || !_sender.tab?.id) return;
   const text = String(msg.text || '').slice(0, 8000);
   if (text.length < 1) return;

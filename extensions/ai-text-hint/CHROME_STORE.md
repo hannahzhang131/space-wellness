@@ -61,12 +61,13 @@ Spot AI slop clichés & robotic rhythm on any page—100% on-device. EN + 中文
 **Detailed description:**
 
 ```
-Before you publish — check slop patterns without opening ZeroGPT.
+Before you publish — check slop patterns without opening another site.
 
 • Analyze page article or selection (forums: highlight one comment first)
+• Google Docs / Word online: select text → paste in the extension (most reliable; on-device)
 • Slop pattern score + rhythm (σ) tips — English & Chinese template phrases
 • Free: score, stats, top matched phrases, rhythm coaching
-• Pro (optional one-time, in-browser via Stripe): full hit lists, highlight on page, copy report, custom blocklist
+• Pro (optional one-time purchase in the browser): full hit lists, highlight on page or in-popup preview, copy report, custom blocklist
 
 100% on-device. No account. Text is not sent to Oceanink or third-party AI APIs.
 

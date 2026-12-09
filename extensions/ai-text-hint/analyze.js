@@ -64,6 +64,17 @@ function countWords(text) {
   return latin.length + Math.round(cjk.length / 1.6);
 }
 
+/** Enough material to score — Latin ~80 chars; CJK needs fewer glyphs. */
+function contentEnough(text) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length >= 80) return true;
+  const cjk = t.match(/[\u4e00-\u9fff]/g);
+  if (cjk && cjk.length >= 35) return true;
+  const latin = t.match(/[a-zA-Z]{3,}/g);
+  if (latin && latin.join('').length >= 45) return true;
+  return false;
+}
+
 function sentences(text) {
   return text
     .split(/(?<=[.!?。！？])\s*/)
@@ -116,11 +127,14 @@ function rhythmRunHint(lengths) {
 function analyzeText(text, options = {}) {
   const custom = Array.isArray(options.customPhrases) ? options.customPhrases : [];
   const allPhrases = [...PHRASES_EN, ...PHRASES_ZH, ...custom];
-  if (text.length < 80) {
+  if (!contentEnough(text)) {
     return {
       score: null,
       short: true,
       lines: ['Need at least ~80 characters. / 至少需要约 80 个字符。'],
+      hitPhrases: [],
+      transitionHits: [],
+      customHits: [],
     };
   }
   const hitPhrases = findPhraseHits(text, allPhrases);
@@ -178,5 +192,8 @@ function analyzeText(text, options = {}) {
 }
 
 function buildHighlightTerms(report) {
-  return [...report.hitPhrases, ...report.transitionHits].slice(0, 40);
+  if (!report || report.short || report.score === null) return [];
+  const phrases = Array.isArray(report.hitPhrases) ? report.hitPhrases : [];
+  const transitions = Array.isArray(report.transitionHits) ? report.transitionHits : [];
+  return [...phrases, ...transitions].slice(0, 40);
 }

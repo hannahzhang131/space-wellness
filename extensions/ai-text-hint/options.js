@@ -8,12 +8,22 @@ function setStatus(el, msg, ok) {
 }
 
 async function refreshPaid() {
-  const paid = await isProUnlocked();
-  setStatus(
-    paidStatus,
-    paid ? 'Paid features are active on this browser profile.' : 'Free tier — upgrade to unlock all features.',
-    paid,
-  );
+  const s = await getProStatus();
+  if (s.paid) {
+    setStatus(
+      paidStatus,
+      'Pro unlocked (one-time purchase). On a new computer, use Restore below with the same checkout email.',
+      true,
+    );
+  } else if (s.trialLeft > 0) {
+    setStatus(
+      paidStatus,
+      `${s.trialLeft} of ${s.trialLimit} full Pro tries left — each analyze on enough text uses one.`,
+      true,
+    );
+  } else {
+    setStatus(paidStatus, 'Free tier — upgrade once to unlock Pro.', false);
+  }
 }
 
 chrome.storage.local.get(['customPhrases'], (data) => {
@@ -23,6 +33,10 @@ chrome.storage.local.get(['customPhrases'], (data) => {
 });
 
 document.getElementById('manage-pay').addEventListener('click', () => void openUpgradePage());
+document.getElementById('restore-pay').addEventListener('click', () => {
+  void openRestorePurchase();
+  setTimeout(() => void refreshPaid(), 3000);
+});
 void refreshPaid();
 
 document.getElementById('save-custom').addEventListener('click', async () => {
