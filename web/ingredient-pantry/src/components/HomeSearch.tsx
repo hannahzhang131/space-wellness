@@ -1,97 +1,107 @@
 "use client";
 
+import { trialRemaining, isPro } from "@/lib/client-access";
 import {
-  consumeTrial,
-  isPro,
-  saveSearch,
-  trialRemaining,
-} from "@/lib/client-access";
-import { parseIngredientInput } from "@/lib/parse-ingredients";
-import type { DishSearchHit, PantryRecipeSummary } from "@/lib/types";
+  dishResultsPath,
+  pantryResultsPath,
+  runDishSearch,
+  runPantrySearch,
+} from "@/lib/run-search-client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 
 type Mode = "pantry" | "dish";
 
-function notifyAccessChange() {
-  window.dispatchEvent(new Event("ip-access-change"));
-}
-
-export function HomeSearch() {
+function HomeSearchInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const autoRan = useRef(false);
+
   const [mode, setMode] = useState<Mode>("pantry");
   const [pantryText, setPantryText] = useState("");
   const [dishQuery, setDishQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function runSearch() {
+  useEffect(() => {
+    const pantry = searchParams.get("pantry");
+    const dish = searchParams.get("dish");
+    if (pantry) {
+      setMode("pantry");
+      setPantryText(pantry);
+    } else if (dish) {
+      setMode("dish");
+      setDishQuery(dish);
+    }
+
+    const shouldRun = searchParams.get("run") === "1";
+    if (!shouldRun || autoRan.current) return;
+    if (!pantry && !dish) return;
+    autoRan.current = true;
+    void runSearch({
+      pantryOverride: pantry ?? undefined,
+      dishOverride: dish ?? undefined,
+      chargeTrial: true,
+      save: false,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on ?run=1
+  }, [searchParams]);
+
+  async function runSearch(opts?: {
+    pantryOverride?: string;
+    dishOverride?: string;
+    chargeTrial?: boolean;
+    save?: boolean;
+  }) {
     setError("");
-    if (!isPro() && trialRemaining() < 1) {
+    const chargeTrial = opts?.chargeTrial ?? true;
+    const save = opts?.save ?? true;
+    const activePantry = opts?.pantryOverride ?? pantryText;
+    const activeDish = opts?.dishOverride ?? dishQuery;
+    const activeMode = opts?.pantryOverride
+      ? "pantry"
+      : opts?.dishOverride
+        ? "dish"
+        : mode;
+
+    if (chargeTrial && !isPro() && trialRemaining() < 1) {
       setError("No free searches left. Unlock Pro for unlimited use.");
       return;
     }
 
     setLoading(true);
     try {
-      if (mode === "pantry") {
-        const list = parseIngredientInput(pantryText);
-        if (list.length < 1) {
-          setError("Add at least one ingredient.");
-          return;
-        }
-        if (!consumeTrial()) {
-          setError("No free searches left.");
-          return;
-        }
-        notifyAccessChange();
-
-        const res = await fetch("/api/by-ingredients", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ingredients: pantryText }),
+      if (activeMode === "pantry") {
+        const result = await runPantrySearch(activePantry, {
+          chargeTrial,
+          save,
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "Search failed");
-
-        saveSearch({ type: "pantry", ingredients: list.join(", ") });
-        const q = encodeURIComponent(list.join(","));
-        sessionStorage.setItem(
-          `ip-pantry-${q}`,
-          JSON.stringify(data.recipes as PantryRecipeSummary[]),
-        );
-        router.push(`/results/pantry?ingredients=${q}`);
+        if (!result.ok) {
+          if (result.error === "validation") {
+            setError("Add at least one ingredient.");
+          } else if (result.error === "no_trial") {
+            setError("No free searches left.");
+          } else if (typeof result.error === "object") {
+            setError(result.error.message);
+          }
+          return;
+        }
+        router.push(pantryResultsPath(result.ingredients));
       } else {
-        const q = dishQuery.trim();
-        if (q.length < 2) {
-          setError("Enter a dish name.");
+        const result = await runDishSearch(activeDish, { chargeTrial, save });
+        if (!result.ok) {
+          if (result.error === "validation") {
+            setError("Enter a dish name.");
+          } else if (result.error === "no_trial") {
+            setError("No free searches left.");
+          } else if (typeof result.error === "object") {
+            setError(result.error.message);
+          }
           return;
         }
-        if (!consumeTrial()) {
-          setError("No free searches left.");
-          return;
-        }
-        notifyAccessChange();
-
-        const res = await fetch("/api/by-dish", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: q }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "Search failed");
-
-        saveSearch({ type: "dish", query: q });
-        const enc = encodeURIComponent(q);
-        sessionStorage.setItem(
-          `ip-dish-${enc}`,
-          JSON.stringify(data.recipes as DishSearchHit[]),
-        );
-        router.push(`/results/dish?q=${enc}`);
+        router.push(dishResultsPath(result.query));
       }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -161,12 +171,24 @@ export function HomeSearch() {
       <button
         type="button"
         disabled={loading}
-        onClick={runSearch}
+        onClick={() => runSearch()}
         className="w-full rounded-2xl bg-[var(--color-primary)] py-3.5 text-base font-semibold text-white transition hover:bg-[var(--color-primary-dark)] disabled:opacity-60"
       >
         {loading ? "Searching…" : mode === "pantry" ? "Find recipes" : "Find dish"}
       </button>
     </div>
+  );
+}
+
+export function HomeSearch() {
+  return (
+    <Suspense
+      fallback={
+        <p className="text-center text-sm text-[var(--color-muted)]">Loading…</p>
+      }
+    >
+      <HomeSearchInner />
+    </Suspense>
   );
 }
 

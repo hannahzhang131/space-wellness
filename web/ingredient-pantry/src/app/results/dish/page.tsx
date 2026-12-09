@@ -1,6 +1,7 @@
 "use client";
 
 import { RecipeCard } from "@/components/RecipeCard";
+import { runDishSearch } from "@/lib/run-search-client";
 import type { DishSearchHit } from "@/lib/types";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -10,17 +11,38 @@ function DishResultsInner() {
   const params = useSearchParams();
   const q = params.get("q") ?? "";
   const [recipes, setRecipes] = useState<DishSearchHit[] | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!q) return;
-    const cached = sessionStorage.getItem(`ip-dish-${q}`);
-    if (cached) {
-      try {
-        setRecipes(JSON.parse(cached) as DishSearchHit[]);
-      } catch {
+
+    async function load() {
+      const cached = sessionStorage.getItem(`ip-dish-${q}`);
+      if (cached) {
+        try {
+          setRecipes(JSON.parse(cached) as DishSearchHit[]);
+          return;
+        } catch {
+          /* refetch */
+        }
+      }
+
+      const query = decodeURIComponent(q);
+      const result = await runDishSearch(query, {
+        chargeTrial: false,
+        save: false,
+      });
+      if (result.ok) {
+        setRecipes(result.recipes);
+      } else if (typeof result.error === "object") {
+        setError(result.error.message);
+        setRecipes([]);
+      } else {
         setRecipes([]);
       }
     }
+
+    void load();
   }, [q]);
 
   const label = decodeURIComponent(q);
@@ -40,13 +62,15 @@ function DishResultsInner() {
         </p>
       </div>
 
+      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+
       {recipes === null ? (
         <p className="text-[var(--color-muted)]">Loading…</p>
       ) : recipes.length === 0 ? (
         <p className="text-[var(--color-muted)]">
-          No results in session.{" "}
+          No matches.{" "}
           <Link href="/" className="text-[var(--color-primary)] underline">
-            Search again
+            Try another search
           </Link>
         </p>
       ) : (

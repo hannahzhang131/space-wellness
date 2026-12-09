@@ -34,6 +34,13 @@ export default function RootLayout({
         <main className="mx-auto max-w-3xl px-4 py-8">{children}</main>
         <footer className="mx-auto max-w-3xl px-4 pb-10 pt-4 text-center text-xs text-[var(--color-muted)]">
           © {new Date().getFullYear()} OceanInk ·{" "}
+          <a
+            href="mailto:recipeconnects@oceanink.co"
+            className="underline hover:text-[var(--color-primary)]"
+          >
+            Support
+          </a>
+          <span className="mx-1">·</span>
           <Link href="/privacy" className="underline hover:text-[var(--color-primary)]">
             Privacy
           </Link>
