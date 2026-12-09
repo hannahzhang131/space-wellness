@@ -10,7 +10,11 @@ function setStatus(el, msg, ok) {
 async function refreshPaid() {
   const s = await getProStatus();
   if (s.paid) {
-    setStatus(paidStatus, 'Pro unlocked on this profile (one-time purchase, no subscription).', true);
+    setStatus(
+      paidStatus,
+      'Pro unlocked (one-time purchase). On a new computer, use Restore below with the same checkout email.',
+      true,
+    );
   } else if (s.trialLeft > 0) {
     setStatus(
       paidStatus,
@@ -29,6 +33,10 @@ chrome.storage.local.get(['customPhrases'], (data) => {
 });
 
 document.getElementById('manage-pay').addEventListener('click', () => void openUpgradePage());
+document.getElementById('restore-pay').addEventListener('click', () => {
+  void openRestorePurchase();
+  setTimeout(() => void refreshPaid(), 3000);
+});
 void refreshPaid();
 
 document.getElementById('save-custom').addEventListener('click', async () => {

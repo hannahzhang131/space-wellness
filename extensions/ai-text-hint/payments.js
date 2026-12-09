@@ -1,4 +1,4 @@
-/* global isProUnlocked, isProPaid, getProStatus, consumeProTrial, openUpgradePage */
+/* global isProUnlocked, isProPaid, getProStatus, consumeProTrial, openUpgradePage, openRestorePurchase */
 
 const PRO_TRIAL_LIMIT = 5;
 const PRO_TRIAL_USES_KEY = 'proTrialUses';
@@ -55,4 +55,8 @@ function openUpgradePage() {
   return chrome.runtime.sendMessage({ type: 'slopOpenPayment' }).then((r) => {
     if (!r?.ok) throw new Error('payment page failed');
   });
+}
+
+function openRestorePurchase() {
+  return chrome.runtime.sendMessage({ type: 'slopOpenRestore' });
 }
