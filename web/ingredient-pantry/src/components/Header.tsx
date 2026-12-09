@@ -5,7 +5,7 @@ export function Header() {
     <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]/80 backdrop-blur-sm">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4">
         <Link href="/" className="group">
-          <span className="block text-lg font-semibold tracking-tight text-[var(--color-ink)]">
+          <span className="font-display block text-lg text-[var(--color-ink)]">
             Ingredient Pantry
           </span>
           <span className="text-sm text-[var(--color-muted)] group-hover:text-[var(--color-primary)]">

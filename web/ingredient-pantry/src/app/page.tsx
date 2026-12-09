@@ -5,7 +5,7 @@ export default function HomePage() {
   return (
     <div className="space-y-8">
       <section className="space-y-3 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-[var(--color-ink)] sm:text-4xl">
+        <h1 className="text-3xl text-[var(--color-ink)] sm:text-4xl">
           Cook from what you have
         </h1>
         <p className="mx-auto max-w-lg text-[var(--color-muted)]">
