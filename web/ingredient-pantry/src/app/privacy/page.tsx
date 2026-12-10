@@ -17,8 +17,9 @@ export default function PrivacyPage() {
       </p>
       <h2 className="text-lg font-semibold">Payments</h2>
       <p className="text-[var(--color-muted)]">
-        When Stripe checkout is enabled, payment is processed by Stripe; we do not
-        store card numbers.
+        Pro purchases are processed by Stripe. We do not store card numbers; Stripe
+        handles payment data. Pro status for the web app is stored on your device
+        after a successful checkout.
       </p>
       <p>
         <Link href="/" className="text-[var(--color-primary)] underline">
