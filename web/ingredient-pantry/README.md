@@ -4,23 +4,31 @@ Web tool: **what you have → recipes**, **what you want to cook → ingredients
 
 - Cool green, minimal UI
 - Spoonacular API (server-side key)
-- 5 lifetime free searches per browser; Pro ($4.99, Stripe TBD) = unlimited + saved searches
+- **5 lifetime free searches** per browser
+- **Pro $4.99** (Stripe Checkout): unlimited searches + saved searches on this device
 
-## Local dev
+## Local dev (Mac)
 
 ```bash
-cd web/ingredient-pantry
+cd ~/space-wellness/web/ingredient-pantry   # after git clone
 cp .env.example .env.local
-# Add SPOONACULAR_API_KEY=...
+```
+
+Edit `.env.local`: `SPOONACULAR_API_KEY`, and Stripe test keys (see **STRIPE_SETUP.md**).
+
+```bash
+npm install
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Optional: `NEXT_PUBLIC_DEV_UNLOCK_HINT=1` in `.env.local` to enable the placeholder unlock button on `/unlock`.
+Optional: `NEXT_PUBLIC_DEV_UNLOCK_HINT=1` skips Stripe on `/unlock` for UI testing.
+
+## Stripe
+
+See [STRIPE_SETUP.md](./STRIPE_SETUP.md).
 
 ## Deploy
 
-Vercel (recommended): root directory `web/ingredient-pantry`, set `SPOONACULAR_API_KEY` in project env.
-
-Point `ingredientspantry.com` DNS to Vercel when ready.
+Vercel: root `web/ingredient-pantry`. Env: `SPOONACULAR_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `NEXT_PUBLIC_SITE_URL`.
