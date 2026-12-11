@@ -53,7 +53,7 @@ Optional: put files in `extensions/ai-text-hint/store-assets/` (not in zip).
 
 ## 4. Dashboard copy (paste)
 
-**Title:** AI Pattern & Slop Checker (Local & Private)
+**Title:** AI Writing Checker: Find AI Slop & Robotic Phrases (Private) (renamed in 0.3.14; formerly AI Pattern & Slop Checker)
 
 **Short description (132 chars):**  
 Spot AI slop clichés & robotic rhythm on any page—100% on-device. EN + 中文 patterns. Your drafts never upload.
