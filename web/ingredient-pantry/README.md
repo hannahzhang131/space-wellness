@@ -2,11 +2,6 @@
 
 Web tool: **what you have → recipes**, **what you want to cook → ingredients + recipe**.
 
-- Cool green, minimal UI (Fraunces + DM Sans)
-- Spoonacular API (server-side key)
-- **5 lifetime free searches** per browser
-- **Pro $4.99** (Stripe Checkout): unlimited searches + saved searches on this device
-
 ## Local dev (Mac)
 
 ```bash
@@ -14,7 +9,7 @@ cd ~/space-wellness/web/ingredient-pantry
 cp .env.example .env.local
 ```
 
-Edit `.env.local`: `SPOONACULAR_API_KEY`, and Stripe keys (see **STRIPE_SETUP.md**).
+Set `SPOONACULAR_API_KEY`. Keep `NEXT_PUBLIC_DEV_UNLOCK_HINT=1` and leave payment link empty — `/unlock` uses **payment link coming soon** → Pro on this browser (no Stripe test needed).
 
 ```bash
 npm install
@@ -23,12 +18,10 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-**Local Mac:** set `NEXT_PUBLIC_DEV_UNLOCK_HINT=1` — `/unlock` only shows **Unlock Pro (local dev only)**. Do not test Stripe on localhost; test checkout on production (`DEV_UNLOCK_HINT=0` on Vercel).
+## Stripe later
 
-## Stripe
+Checkout API routes remain in the repo for a future deploy. Until you can test payments safely, use local Pro unlock above or a **Payment Link** in `NEXT_PUBLIC_STRIPE_PAYMENT_LINK` when ready.
 
-See [STRIPE_SETUP.md](./STRIPE_SETUP.md).
+## Deploy (Vercel)
 
-## Deploy
-
-Vercel: root `web/ingredient-pantry`. Env: `SPOONACULAR_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `NEXT_PUBLIC_SITE_URL=https://ingredientspantry.com`, `NEXT_PUBLIC_DEV_UNLOCK_HINT=0`.
+Root directory: `web/ingredient-pantry`. Env: `SPOONACULAR_API_KEY`, `NEXT_PUBLIC_SITE_URL=https://ingredientspantry.com`.
