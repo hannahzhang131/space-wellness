@@ -17,10 +17,14 @@
 
   <button type="button" id="page" class="primary">Analyze page article</button>
   <button type="button" id="selection" class="secondary">Analyze selection</button>
-  <details class="paste-box">
+  <details class="paste-box" id="paste-box">
     <summary>Docs / Word / Excel online</summary>
     <p class="fine">Select text → <strong>Cmd+C</strong> → paste below (most reliable).</p>
     <textarea id="paste" rows="4" placeholder="Paste paragraph here…"></textarea>
+    <div id="hl-preview" class="hl-preview hidden">
+      <p id="hl-preview-note" class="fine"></p>
+      <div id="hl-preview-body" class="hl-preview-body"></div>
+    </div>
     <button type="button" id="paste-analyze" class="secondary">Analyze pasted text</button>
   </details>
 
@@ -29,8 +33,14 @@
     <p id="rhythm" class="rhythm"></p>
     <p id="run-hint" class="run-hint hidden"></p>
     <p class="stats" id="stats"></p>
-    <div id="matches" class="matches"></div>
-    <button type="button" id="upgrade" class="upgrade secondary hidden">Upgrade — pay in browser</button>
+    <div id="matches" class="matches matches-scroll"></div>
+    <div id="upgrade-block" class="upgrade-block hidden">
+      <p id="upgrade-blurb" class="upgrade-blurb">
+        5 full Pro runs included, then $4.99 once (no subscription).
+        <span class="upgrade-blurb-zh">5 次完整 Pro · 之后一次付费 · 无订阅</span>
+      </p>
+      <button type="button" id="upgrade" class="upgrade secondary">Upgrade — pay in browser</button>
+    </div>
     <div class="actions">
       <button type="button" id="highlight" class="secondary pro-only hidden" disabled>Highlight on page</button>
       <button type="button" id="copy" class="secondary pro-only hidden" disabled>Copy report</button>
