@@ -1,6 +1,7 @@
 "use client";
 
 import { RecipeCard } from "@/components/RecipeCard";
+import { runPantrySearch } from "@/lib/run-search-client";
 import type { PantryRecipeSummary } from "@/lib/types";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -10,17 +11,38 @@ function PantryResultsInner() {
   const params = useSearchParams();
   const ingredients = params.get("ingredients") ?? "";
   const [recipes, setRecipes] = useState<PantryRecipeSummary[] | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!ingredients) return;
-    const cached = sessionStorage.getItem(`ip-pantry-${ingredients}`);
-    if (cached) {
-      try {
-        setRecipes(JSON.parse(cached) as PantryRecipeSummary[]);
-      } catch {
+
+    async function load() {
+      const cached = sessionStorage.getItem(`ip-pantry-${ingredients}`);
+      if (cached) {
+        try {
+          setRecipes(JSON.parse(cached) as PantryRecipeSummary[]);
+          return;
+        } catch {
+          /* refetch below */
+        }
+      }
+
+      const text = decodeURIComponent(ingredients);
+      const result = await runPantrySearch(text, {
+        chargeTrial: false,
+        save: false,
+      });
+      if (result.ok) {
+        setRecipes(result.recipes);
+      } else if (typeof result.error === "object") {
+        setError(result.error.message);
+        setRecipes([]);
+      } else {
         setRecipes([]);
       }
     }
+
+    void load();
   }, [ingredients]);
 
   const label = decodeURIComponent(ingredients).replace(/,/g, ", ");
@@ -38,13 +60,15 @@ function PantryResultsInner() {
         <p className="mt-1 text-[var(--color-muted)]">Using: {label || "—"}</p>
       </div>
 
+      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+
       {recipes === null ? (
         <p className="text-[var(--color-muted)]">Loading…</p>
       ) : recipes.length === 0 ? (
         <p className="text-[var(--color-muted)]">
-          No results in session.{" "}
+          No recipes found.{" "}
           <Link href="/" className="text-[var(--color-primary)] underline">
-            Search again
+            Try another search
           </Link>
         </p>
       ) : (
