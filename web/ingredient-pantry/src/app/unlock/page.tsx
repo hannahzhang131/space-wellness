@@ -2,48 +2,23 @@
 
 import { isPro, setProUnlocked } from "@/lib/client-access";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-const localDevOnly =
-  process.env.NEXT_PUBLIC_DEV_UNLOCK_HINT === "1";
+const STRIPE_LINK = process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK ?? "";
 
-function UnlockInner() {
-  const searchParams = useSearchParams();
+export default function UnlockPage() {
   const [pro, setPro] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const canceled = searchParams.get("canceled") === "1";
 
   useEffect(() => {
     setPro(isPro());
   }, []);
 
-  async function startCheckout() {
-    setError("");
-    setLoading(true);
-    try {
-      const res = await fetch("/api/stripe/checkout", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error ?? "Could not start checkout");
-      }
-      if (data.url) {
-        window.location.href = data.url as string;
-        return;
-      }
-      throw new Error("No checkout URL");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Checkout failed");
-    } finally {
-      setLoading(false);
+  function unlockDev() {
+    if (process.env.NEXT_PUBLIC_DEV_UNLOCK_HINT === "1") {
+      setProUnlocked();
+      setPro(true);
+      window.dispatchEvent(new Event("ip-access-change"));
     }
-  }
-
-  function unlockLocalDev() {
-    setProUnlocked();
-    setPro(true);
-    window.dispatchEvent(new Event("ip-access-change"));
   }
 
   return (
@@ -56,10 +31,6 @@ function UnlockInner() {
         searches and saved pantry &amp; dish history on this device.
       </p>
 
-      {canceled ? (
-        <p className="text-sm text-[var(--color-muted)]">Checkout canceled — no charge.</p>
-      ) : null}
-
       <ul className="space-y-2 text-left text-sm text-[var(--color-ink)]">
         <li>· Unlimited recipe searches</li>
         <li>· Save and reopen past ingredient &amp; dish searches</li>
@@ -70,53 +41,38 @@ function UnlockInner() {
         <p className="rounded-2xl border border-[var(--color-primary)] bg-[var(--color-surface)] px-4 py-3 text-sm font-medium text-[var(--color-primary)]">
           Pro is active on this browser.
         </p>
-      ) : localDevOnly ? (
-        <>
-          <p className="text-sm text-[var(--color-muted)]">
-            You are on <strong className="text-[var(--color-ink)]">local dev</strong>.
-            Stripe checkout is not tested here — use the button below to simulate Pro.
-            Test real payment on <strong className="text-[var(--color-ink)]">ingredientspantry.com</strong> after deploy.
-          </p>
-          <button
-            type="button"
-            className="w-full rounded-2xl bg-[var(--color-primary)] py-3 font-semibold text-white hover:bg-[var(--color-primary-dark)]"
-            onClick={unlockLocalDev}
-          >
-            Unlock Pro (local dev only)
-          </button>
-        </>
+      ) : STRIPE_LINK ? (
+        <a
+          href={STRIPE_LINK}
+          className="inline-block w-full rounded-2xl bg-[var(--color-primary)] py-3 font-semibold text-white hover:bg-[var(--color-primary-dark)]"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Unlock — $4.99
+        </a>
       ) : (
         <button
           type="button"
-          disabled={loading}
-          className="w-full rounded-2xl bg-[var(--color-primary)] py-3 font-semibold text-white hover:bg-[var(--color-primary-dark)] disabled:opacity-60"
-          onClick={startCheckout}
+          className="w-full rounded-2xl bg-[var(--color-primary)] py-3 font-semibold text-white hover:bg-[var(--color-primary-dark)]"
+          onClick={unlockDev}
         >
-          {loading ? "Redirecting to Stripe…" : "Unlock — $4.99"}
+          Unlock (payment link coming soon)
         </button>
       )}
 
-      {error ? (
-        <p className="text-sm text-red-700" role="alert">
-          {error}
+      {!pro && STRIPE_LINK ? (
+        <p className="text-xs text-[var(--color-muted)]">
+          After payment, return here and refresh — we will wire automatic unlock in
+          the next update.
         </p>
       ) : null}
 
       <p className="text-xs text-[var(--color-muted)]">
         Free plan includes 5 lifetime searches.{" "}
-        {!localDevOnly ? "Payments processed by Stripe. " : null}
         <Link href="/" className="underline">
           Back home
         </Link>
       </p>
     </div>
-  );
-}
-
-export default function UnlockPage() {
-  return (
-    <Suspense fallback={<p className="text-center text-sm text-[var(--color-muted)]">Loading…</p>}>
-      <UnlockInner />
-    </Suspense>
   );
 }
