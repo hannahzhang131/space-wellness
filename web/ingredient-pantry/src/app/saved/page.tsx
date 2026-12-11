@@ -1,18 +1,22 @@
 "use client";
 
-import { getSavedSearches, isPro } from "@/lib/client-access";
+import { getSavedSearches, isPro, removeSavedSearch } from "@/lib/client-access";
 import type { SavedSearch } from "@/lib/types";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export default function SavedPage() {
   const [pro, setPro] = useState(false);
   const [items, setItems] = useState<SavedSearch[]>([]);
 
-  useEffect(() => {
+  const refresh = useCallback(() => {
     setPro(isPro());
     setItems(getSavedSearches() as SavedSearch[]);
   }, []);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   if (!pro) {
     return (
@@ -41,26 +45,49 @@ export default function SavedPage() {
           {items.map((item) => (
             <li
               key={item.id}
-              className="rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3"
             >
-              {item.type === "pantry" ? (
-                <Link
-                  href={`/?pantry=${encodeURIComponent(item.ingredients)}`}
-                  className="font-medium text-[var(--color-primary)] hover:underline"
+              <div className="min-w-0">
+                {item.type === "pantry" ? (
+                  <p className="font-medium text-[var(--color-ink)]">
+                    Pantry: {item.ingredients}
+                  </p>
+                ) : (
+                  <p className="font-medium text-[var(--color-ink)]">
+                    Dish: {item.query}
+                  </p>
+                )}
+                <p className="mt-1 text-xs text-[var(--color-muted)]">
+                  {new Date(item.createdAt).toLocaleString()}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-2">
+                {item.type === "pantry" ? (
+                  <Link
+                    href={`/?pantry=${encodeURIComponent(item.ingredients)}&run=1`}
+                    className="rounded-full bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-white"
+                  >
+                    Run again
+                  </Link>
+                ) : (
+                  <Link
+                    href={`/?dish=${encodeURIComponent(item.query)}&run=1`}
+                    className="rounded-full bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-white"
+                  >
+                    Run again
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  className="rounded-full border border-[var(--color-border)] px-3 py-1.5 text-sm text-[var(--color-muted)] hover:text-red-700"
+                  onClick={() => {
+                    removeSavedSearch(item.id);
+                    refresh();
+                  }}
                 >
-                  Pantry: {item.ingredients}
-                </Link>
-              ) : (
-                <Link
-                  href={`/?dish=${encodeURIComponent(item.query)}`}
-                  className="font-medium text-[var(--color-primary)] hover:underline"
-                >
-                  Dish: {item.query}
-                </Link>
-              )}
-              <p className="mt-1 text-xs text-[var(--color-muted)]">
-                {new Date(item.createdAt).toLocaleString()}
-              </p>
+                  Delete
+                </button>
+              </div>
             </li>
           ))}
         </ul>

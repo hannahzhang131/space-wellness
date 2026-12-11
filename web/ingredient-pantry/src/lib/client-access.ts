@@ -60,3 +60,18 @@ export function getSavedSearches(): unknown[] {
     return [];
   }
 }
+
+export function removeSavedSearch(id: string): void {
+  if (!isPro()) return;
+  const raw = localStorage.getItem(SAVED_KEY);
+  if (!raw) return;
+  try {
+    const list = JSON.parse(raw) as { id: string }[];
+    localStorage.setItem(
+      SAVED_KEY,
+      JSON.stringify(list.filter((row) => row.id !== id)),
+    );
+  } catch {
+    /* ignore */
+  }
+}
