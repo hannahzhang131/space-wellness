@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
+const localDevOnly =
+  process.env.NEXT_PUBLIC_DEV_UNLOCK_HINT === "1";
+
 function UnlockInner() {
   const searchParams = useSearchParams();
   const [pro, setPro] = useState(false);
@@ -37,12 +40,10 @@ function UnlockInner() {
     }
   }
 
-  function unlockDev() {
-    if (process.env.NEXT_PUBLIC_DEV_UNLOCK_HINT === "1") {
-      setProUnlocked();
-      setPro(true);
-      window.dispatchEvent(new Event("ip-access-change"));
-    }
+  function unlockLocalDev() {
+    setProUnlocked();
+    setPro(true);
+    window.dispatchEvent(new Event("ip-access-change"));
   }
 
   return (
@@ -69,26 +70,30 @@ function UnlockInner() {
         <p className="rounded-2xl border border-[var(--color-primary)] bg-[var(--color-surface)] px-4 py-3 text-sm font-medium text-[var(--color-primary)]">
           Pro is active on this browser.
         </p>
-      ) : (
+      ) : localDevOnly ? (
         <>
+          <p className="text-sm text-[var(--color-muted)]">
+            You are on <strong className="text-[var(--color-ink)]">local dev</strong>.
+            Stripe checkout is not tested here — use the button below to simulate Pro.
+            Test real payment on <strong className="text-[var(--color-ink)]">ingredientspantry.com</strong> after deploy.
+          </p>
           <button
             type="button"
-            disabled={loading}
-            className="w-full rounded-2xl bg-[var(--color-primary)] py-3 font-semibold text-white hover:bg-[var(--color-primary-dark)] disabled:opacity-60"
-            onClick={startCheckout}
+            className="w-full rounded-2xl bg-[var(--color-primary)] py-3 font-semibold text-white hover:bg-[var(--color-primary-dark)]"
+            onClick={unlockLocalDev}
           >
-            {loading ? "Redirecting to Stripe…" : "Unlock — $4.99"}
+            Unlock Pro (local dev only)
           </button>
-          {process.env.NEXT_PUBLIC_DEV_UNLOCK_HINT === "1" ? (
-            <button
-              type="button"
-              className="w-full text-sm text-[var(--color-muted)] underline"
-              onClick={unlockDev}
-            >
-              Dev: unlock without payment
-            </button>
-          ) : null}
         </>
+      ) : (
+        <button
+          type="button"
+          disabled={loading}
+          className="w-full rounded-2xl bg-[var(--color-primary)] py-3 font-semibold text-white hover:bg-[var(--color-primary-dark)] disabled:opacity-60"
+          onClick={startCheckout}
+        >
+          {loading ? "Redirecting to Stripe…" : "Unlock — $4.99"}
+        </button>
       )}
 
       {error ? (
@@ -98,7 +103,8 @@ function UnlockInner() {
       ) : null}
 
       <p className="text-xs text-[var(--color-muted)]">
-        Free plan includes 5 lifetime searches. Payments processed by Stripe.{" "}
+        Free plan includes 5 lifetime searches.{" "}
+        {!localDevOnly ? "Payments processed by Stripe. " : null}
         <Link href="/" className="underline">
           Back home
         </Link>

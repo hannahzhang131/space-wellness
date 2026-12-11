@@ -23,7 +23,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Optional: `NEXT_PUBLIC_DEV_UNLOCK_HINT=1` shows Dev unlock on `/unlock` for local testing without Stripe.
+**Local Mac:** set `NEXT_PUBLIC_DEV_UNLOCK_HINT=1` — `/unlock` only shows **Unlock Pro (local dev only)**. Do not test Stripe on localhost; test checkout on production (`DEV_UNLOCK_HINT=0` on Vercel).
 
 ## Stripe
 
