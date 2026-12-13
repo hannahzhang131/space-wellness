@@ -15,8 +15,8 @@ npm run dev
 
 1. Vercel → **Add New → Project** → import `space-wellness`.
 2. **Root Directory**: `web/ai-writing-checker`. Framework is detected as Next.js.
-3. Environment variable: `NEXT_PUBLIC_SITE_URL` = `https://your-domain.com` (Production and Preview).
-4. Deploy, then **Settings → Domains** → add your domain.
+3. Environment variable: `NEXT_PUBLIC_SITE_URL` = `https://fixaitone.com` (Production). Production falls back to this domain if the variable is missing.
+4. Deploy, then **Settings → Domains** → add `fixaitone.com` and `www.fixaitone.com` (redirect www to the bare domain).
 
 ## Keeping in sync with the extension
 
