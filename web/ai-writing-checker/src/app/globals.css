@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root {
+  --color-bg: #faf8f4;
+  --color-surface: #f2eee6;
+  --color-border: #e3ddd1;
+  --color-ink: #1f2433;
+  --color-muted: #646a7a;
+  --color-primary: #3346a8;
+  --color-primary-dark: #26378a;
+  --color-mark: #fde68a;
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body), "Helvetica Neue", Helvetica, sans-serif;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}

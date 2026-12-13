@@ -675,6 +675,35 @@ document.getElementById('open-options').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
 });
+
+const SHARE_URL =
+  'https://chromewebstore.google.com/detail/ai-writing-checker/eghflkillfmaonlnkbagejdfgcnbfame?utm_source=share';
+
+function copyWithFallback(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  const ok = document.execCommand('copy');
+  area.remove();
+  return ok;
+}
+
+document.getElementById('share').addEventListener('click', async (e) => {
+  e.preventDefault();
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(SHARE_URL);
+    ok = true;
+  } catch {
+    ok = copyWithFallback(SHARE_URL);
+  }
+  statusEl.textContent = ok
+    ? 'Link copied. Thanks for sharing! / 链接已复制，谢谢分享！'
+    : SHARE_URL;
+});
 if (upgradeBtn) {
   upgradeBtn.addEventListener('click', async () => {
     statusEl.textContent = 'Opening checkout…';
