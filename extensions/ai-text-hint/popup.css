@@ -43,6 +43,11 @@ h1.title {
   border-radius: 4px;
 }
 
+.pro-badge.free {
+  color: #555;
+  background: #ececec;
+}
+
 .hidden { display: none !important; }
 
 button {
