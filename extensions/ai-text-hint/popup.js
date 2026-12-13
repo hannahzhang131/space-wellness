@@ -26,15 +26,17 @@ function proFeaturesActive() {
 function updateProBadge(status) {
   if (status.paid) {
     proBadge.textContent = 'Pro';
-    proBadge.classList.remove('hidden');
+    proBadge.classList.remove('free', 'hidden');
     return;
   }
   if (status.trialLeft > 0) {
     proBadge.textContent = `Pro tries: ${status.trialLeft} left`;
-    proBadge.classList.remove('hidden');
+    proBadge.classList.remove('free', 'hidden');
     return;
   }
-  proBadge.classList.add('hidden');
+  proBadge.textContent = 'Free · 0 Pro tries left';
+  proBadge.classList.add('free');
+  proBadge.classList.remove('hidden');
 }
 
 function syncProChrome(status) {
