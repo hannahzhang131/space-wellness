@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/LogoMark";
 import { ImageResponse } from "next/og";
 
 export const alt = "Ingredient Pantry: recipes from ingredients you have";
@@ -26,22 +27,7 @@ export default function OpengraphImage() {
             gap: 24,
           }}
         >
-          <div
-            style={{
-              width: 88,
-              height: 88,
-              borderRadius: 20,
-              background: "#2f7d5a",
-              color: "white",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 44,
-              fontWeight: 700,
-            }}
-          >
-            IP
-          </div>
+          <LogoMark size={88} />
           <div style={{ fontSize: 44, fontWeight: 700 }}>Ingredient Pantry</div>
         </div>
         <div style={{ marginTop: 48, fontSize: 72, fontWeight: 700, lineHeight: 1.1 }}>

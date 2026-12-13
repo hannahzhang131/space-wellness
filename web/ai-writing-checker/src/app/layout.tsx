@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/LogoMark";
 import { storeUrl, SUPPORT_EMAIL } from "@/lib/links";
 import { siteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
@@ -48,11 +49,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={`${bodyFont.variable} ${displayFont.variable} antialiased`}>
         <header className="border-b border-[var(--color-border)]">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-4">
-            <Link href="/" className="font-display text-xl text-[var(--color-ink)]">
+            <Link href="/" className="flex items-center gap-2.5 font-display text-xl text-[var(--color-ink)]">
+              <LogoMark size={32} />
               AI Writing Checker
             </Link>
             <nav className="flex items-center gap-4 text-sm">
-              <Link href="/phrases" className="text-[var(--color-muted)] hover:text-[var(--color-ink)]">
+              <Link
+                href="/phrases"
+                className="hidden text-[var(--color-muted)] hover:text-[var(--color-ink)] sm:inline"
+              >
                 AI phrases
               </Link>
               <a
