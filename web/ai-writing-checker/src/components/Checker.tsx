@@ -4,7 +4,7 @@ import { analyzeText, type Report } from "@/lib/analyze";
 import { storeUrl } from "@/lib/links";
 import { guideForHit } from "@/lib/phrases";
 import Link from "next/link";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 
 const FREE_PHRASES = 3;
 
@@ -38,6 +38,8 @@ export function Checker() {
   const [text, setText] = useState("");
   const [checked, setChecked] = useState<{ text: string; report: Report } | null>(null);
 
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
   const run = (value: string) => setChecked({ text: value, report: analyzeText(value) });
 
   const report = checked?.report;
@@ -52,9 +54,13 @@ export function Checker() {
         Paste your text
       </label>
       <textarea
+        ref={textareaRef}
         id="draft"
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          if (!e.target.value.trim()) setChecked(null);
+        }}
         rows={9}
         placeholder="Paste an email, essay, cover letter, or post here…"
         className="w-full resize-y rounded-2xl border border-[var(--color-border)] bg-white p-4 text-base leading-relaxed shadow-sm outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20"
@@ -68,18 +74,38 @@ export function Checker() {
         >
           Check my writing
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            setText(SAMPLE);
-            run(SAMPLE);
-          }}
-          className="rounded-full border border-[var(--color-border)] bg-white px-5 py-2.5 text-sm text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
-        >
-          Try a sample
-        </button>
+        {text ? (
+          <button
+            type="button"
+            onClick={() => {
+              setText("");
+              setChecked(null);
+              textareaRef.current?.focus();
+            }}
+            className="rounded-full border border-[var(--color-border)] bg-white px-5 py-2.5 text-sm text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
+          >
+            Clear
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setText(SAMPLE);
+              run(SAMPLE);
+            }}
+            className="rounded-full border border-[var(--color-border)] bg-white px-5 py-2.5 text-sm text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
+          >
+            Try a sample
+          </button>
+        )}
         <span className="text-xs text-[var(--color-muted)]">Runs in your browser. Nothing is uploaded.</span>
       </div>
+
+      {text === SAMPLE && (
+        <p className="text-sm text-[var(--color-muted)]">
+          This is a sample. Press <strong>Clear</strong> and paste your own text to check it.
+        </p>
+      )}
 
       {report?.short && (
         <p className="rounded-xl bg-[var(--color-surface)] p-4 text-sm text-[var(--color-muted)]">
