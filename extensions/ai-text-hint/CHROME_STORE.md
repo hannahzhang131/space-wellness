@@ -1,4 +1,4 @@
-# Chrome Web Store — AI Pattern & Slop Checker (Local & Private)
+# Chrome Web Store — AI Writing Checker (formerly AI Pattern & Slop Checker)
 
 Account: **hannahzhang131@gmail.com** ($5 developer registration — same as Recipe toolkit).
 
@@ -67,7 +67,10 @@ Before you publish — check slop patterns without opening another site.
 • Google Docs / Word online: select text → paste in the extension (most reliable; on-device)
 • Slop pattern score + rhythm (σ) tips — English & Chinese template phrases
 • Free: score, stats, top matched phrases, rhythm coaching
-• Pro (optional one-time purchase in the browser): full hit lists, highlight on page or in-popup preview, copy report, custom blocklist
+• Pro: full hit lists, highlight on page or in-popup preview, copy report, custom blocklist. 5 free Pro runs, then $4.99 once (no subscription)
+• New computer? Settings → Restore purchase with the same checkout email
+
+Prefer not to install? Try the free web version at https://fixaitone.com
 
 100% on-device. No account. Text is not sent to Oceanink or third-party AI APIs.
 
