@@ -1,10 +1,10 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { phraseGuides } from "@/lib/phrases";
+import { phraseGuides, realSwaps } from "@/lib/phrases";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-const title = "Words and phrases that sound like AI";
-const description = `${phraseGuides.length} words and phrases ChatGPT overuses, like "delve" and "it is worth noting", with why they stand out and what to write instead.`;
+const title = "Words and phrases that sound like AI, and what to say instead";
+const description = `${phraseGuides.length} words and phrases ChatGPT overuses, like "delve into", "in today's world" and "at its core": what each one means and better ways to say it.`;
 
 export const metadata: Metadata = {
   title,
@@ -35,7 +35,7 @@ export default function PhrasesPage() {
             <Link href={`/phrases/${p.slug}`} className="block px-5 py-4 hover:bg-[var(--color-surface)]">
               <span className="font-semibold text-[var(--color-ink)]">&ldquo;{p.phrase}&rdquo;</span>
               <span className="mt-0.5 block text-sm text-[var(--color-muted)]">
-                Try instead: {p.swaps.filter((s) => !s.startsWith("(")).slice(0, 3).join(", ") || "delete it"}
+                Try instead: {realSwaps(p).slice(0, 3).join(", ") || "delete it"}
               </span>
             </Link>
           </li>

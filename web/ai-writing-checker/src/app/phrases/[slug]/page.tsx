@@ -1,6 +1,12 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { storeUrl } from "@/lib/links";
-import { getPhraseGuide, phraseGuides, relatedPhrases } from "@/lib/phrases";
+import {
+  getPhraseGuide,
+  phraseGuides,
+  phraseLabel,
+  realSwaps,
+  relatedPhrases,
+} from "@/lib/phrases";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,8 +23,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const guide = getPhraseGuide(slug);
   if (!guide) return {};
-  const title = `Why "${guide.phrase}" sounds like AI, and what to say instead`;
-  const description = `"${guide.phrase}" is one of the phrases readers now link to ChatGPT. Here's why, plus simple alternatives and a before/after example.`;
+  const label = phraseLabel(guide);
+  const swaps = realSwaps(guide).slice(0, 3);
+  const title = `"${label}": meaning and better ways to say it`;
+  const description = `"${label}" means ${guide.meaning}.${
+    swaps.length ? ` Try instead: ${swaps.join(", ")}.` : ""
+  } Why it reads like ChatGPT, with a before/after example.`;
   return {
     title,
     description,
@@ -31,6 +41,7 @@ export default async function PhrasePage({ params }: PageProps) {
   const { slug } = await params;
   const guide = getPhraseGuide(slug);
   if (!guide) notFound();
+  const label = phraseLabel(guide);
 
   return (
     <article className="space-y-8">
@@ -38,19 +49,21 @@ export default async function PhrasePage({ params }: PageProps) {
         items={[
           { name: "Home", path: "/" },
           { name: "AI phrases", path: "/phrases" },
-          { name: guide.phrase, path: `/phrases/${guide.slug}` },
+          { name: label, path: `/phrases/${guide.slug}` },
         ]}
       />
 
       <header className="space-y-3">
         <h1 className="text-4xl leading-tight text-[var(--color-ink)]">
-          Why &ldquo;{guide.phrase}&rdquo; sounds like AI
+          &ldquo;{label}&rdquo;: meaning and better ways to say it
         </h1>
-        <p className="text-lg leading-relaxed text-[var(--color-muted)]">{guide.why}</p>
+        <p className="text-lg leading-relaxed text-[var(--color-muted)]">
+          <span className="font-semibold text-[var(--color-ink)]">Meaning:</span> {guide.meaning}.
+        </p>
       </header>
 
       <section className="space-y-3">
-        <h2 className="text-2xl text-[var(--color-ink)]">What to write instead</h2>
+        <h2 className="text-2xl text-[var(--color-ink)]">Better ways to say it</h2>
         <ul className="flex flex-wrap gap-2">
           {guide.swaps.map((s) => (
             <li
@@ -61,6 +74,11 @@ export default async function PhrasePage({ params }: PageProps) {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-2xl text-[var(--color-ink)]">Why it sounds like AI</h2>
+        <p className="leading-relaxed text-[var(--color-muted)]">{guide.why}</p>
       </section>
 
       <section className="space-y-3">
@@ -88,7 +106,7 @@ export default async function PhrasePage({ params }: PageProps) {
       <section className="space-y-3 rounded-2xl bg-[var(--color-surface)] p-6">
         <h2 className="text-xl text-[var(--color-ink)]">Find this in your own writing</h2>
         <p className="text-[var(--color-muted)]">
-          Paste a draft to see whether it uses &ldquo;{guide.phrase}&rdquo; and {phraseGuides.length - 1}{" "}
+          Paste a draft to see whether it uses &ldquo;{label}&rdquo; and {phraseGuides.length - 1}{" "}
           other AI tells, plus a check on sentence rhythm.
         </p>
         <div className="flex flex-wrap gap-3">
