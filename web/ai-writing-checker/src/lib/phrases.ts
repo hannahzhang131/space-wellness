@@ -1,6 +1,10 @@
 export type PhraseGuide = {
   slug: string;
   phrase: string;
+  /** The wording people search for, used in titles and headings. Defaults to the first variant of `phrase`. */
+  label?: string;
+  /** Plain-English meaning, shown first because most visitors search the phrase itself. */
+  meaning: string;
   /** Lowercase phrases from the analyzer that should link to this page. */
   matches: string[];
   why: string;
@@ -13,6 +17,8 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "delve",
     phrase: "delve",
+    label: "delve into",
+    meaning: "to look at something closely or in detail",
     matches: ["delve"],
     why: "Almost nobody says \"delve\" out loud. ChatGPT reaches for it constantly, especially in openings like \"let's delve into\", and readers have noticed. One \"delve\" in an email is now enough to make people squint.",
     swaps: ["look at", "dig into", "get into", "go through", "cover"],
@@ -22,6 +28,8 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "tapestry",
     phrase: "tapestry / rich tapestry",
+    label: "rich tapestry",
+    meaning: "a varied mix of things woven together",
     matches: ["tapestry", "rich tapestry"],
     why: "\"A rich tapestry of cultures\" sounds like a travel brochure from 1995. AI models love the metaphor because it fits any topic, which is exactly why it says nothing.",
     swaps: ["mix", "range", "a lot of different", "or just name the things"],
@@ -31,6 +39,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "testament-to",
     phrase: "a testament to",
+    meaning: "proof of, or a sign of, something",
     matches: ["testament to"],
     why: "\"Is a testament to\" turns a plain fact into a speech. AI uses it to sound appreciative, but it usually adds nothing the sentence didn't already say.",
     swaps: ["shows", "proves", "is why", "says a lot about"],
@@ -40,6 +49,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "it-is-worth-noting",
     phrase: "it is worth noting",
+    meaning: "\"here is something you should know\", said before a side point",
     matches: ["it is worth noting"],
     why: "If it's worth noting, just note it. This phrase is a throat-clear that AI drops before almost every second point. Delete it and the sentence is almost always better.",
     swaps: ["(delete it)", "note that", "also", "one thing to know:"],
@@ -49,6 +59,8 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "it-is-important-to-note",
     phrase: "it is important to note",
+    label: "it is important to note that",
+    meaning: "\"pay attention to this next point\", usually before a caveat",
     matches: ["it is important to note"],
     why: "Same problem as \"it is worth noting\", with extra weight. AI uses it to flag caveats, and it reads like a disclaimer written by a lawyer.",
     swaps: ["(delete it)", "keep in mind", "but", "the catch is"],
@@ -58,6 +70,8 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "in-todays-world",
     phrase: "in today's world / in today's fast-paced world",
+    label: "in today's world",
+    meaning: "nowadays, at the present time",
     matches: ["in today's world"],
     why: "The classic AI opening. It was already a cliché in school essays, and now it's the first thing people look for when they suspect ChatGPT. Start with your actual point instead.",
     swaps: ["now", "these days", "(start with the point)"],
@@ -67,6 +81,8 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "ever-changing-world",
     phrase: "ever-changing world / landscape",
+    label: "ever-changing world",
+    meaning: "a world or field that keeps changing",
     matches: ["ever-changing world"],
     why: "Everything is always changing, so saying so is filler. AI adds \"ever-changing\" to make a sentence feel urgent without giving any detail.",
     swaps: ["(say what changed)", "fast-moving", "new"],
@@ -76,6 +92,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "navigate-the-complexities",
     phrase: "navigate the complexities",
+    meaning: "to deal with something complicated",
     matches: ["navigate the complexities"],
     why: "People don't navigate complexities. They deal with problems, figure things out, or get through something. This phrase is pure AI corporate-speak.",
     swaps: ["deal with", "figure out", "work through", "handle"],
@@ -85,6 +102,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "plays-a-crucial-role",
     phrase: "plays a crucial role",
+    meaning: "is very important to, or has a big effect on",
     matches: ["plays a crucial role"],
     why: "\"Plays a crucial / vital / pivotal role in\" is how AI says \"matters\" without saying how. Readers want the how.",
     swaps: ["matters because", "drives", "decides", "is key to"],
@@ -94,6 +112,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "pivotal",
     phrase: "pivotal",
+    meaning: "very important, a turning point",
     matches: ["pivotal"],
     why: "Real people say \"big\" or \"turning point\". \"Pivotal\" shows up in AI text far more than in normal writing, often several times in one piece.",
     swaps: ["key", "big", "a turning point", "important"],
@@ -103,6 +122,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "seamlessly",
     phrase: "seamlessly",
+    meaning: "smoothly, without problems or extra effort",
     matches: ["seamlessly"],
     why: "Marketing copy and AI both love \"seamlessly integrates\". It promises a feeling instead of a fact. Say what actually happens.",
     swaps: ["easily", "without extra setup", "automatically", "(describe the steps)"],
@@ -112,6 +132,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "leverage",
     phrase: "leverage",
+    meaning: "to use something to get an advantage",
     matches: ["leverage"],
     why: "As a verb, \"leverage\" is office jargon that AI uses for everything. Nine times out of ten, \"use\" is the honest word.",
     swaps: ["use", "build on", "take advantage of"],
@@ -121,6 +142,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "utilize",
     phrase: "utilize",
+    meaning: "to use",
     matches: ["utilize"],
     why: "\"Utilize\" is \"use\" in a suit. It makes writing longer and stiffer, and it's a common AI tell in emails and reports.",
     swaps: ["use"],
@@ -130,6 +152,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "robust",
     phrase: "robust",
+    meaning: "strong, reliable, or thorough",
     matches: ["robust"],
     why: "AI calls everything robust: frameworks, strategies, discussions. It's vague praise. Say what makes the thing strong.",
     swaps: ["solid", "reliable", "thorough", "(say what it survives)"],
@@ -139,6 +162,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "comprehensive",
     phrase: "comprehensive",
+    meaning: "complete, covering everything",
     matches: ["comprehensive"],
     why: "\"A comprehensive guide / overview / approach\" is AI's favourite way to promise completeness. It rarely is. Readers trust specific scope more.",
     swaps: ["full", "complete", "detailed", "(say what it covers)"],
@@ -148,6 +172,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "myriad",
     phrase: "myriad",
+    meaning: "a very large number of",
     matches: ["myriad"],
     why: "\"A myriad of options\" sounds learned but reads as AI padding. Give a number, or a couple of examples.",
     swaps: ["many", "lots of", "dozens of", "(give a number)"],
@@ -157,6 +182,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "embark-on",
     phrase: "embark on",
+    meaning: "to start something new, often big",
     matches: ["embark on"],
     why: "Unless you're boarding a ship, you're probably starting something. \"Embark on a journey\" is one of the most recognisable AI phrases there is.",
     swaps: ["start", "begin", "set out to", "take on"],
@@ -166,6 +192,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "at-its-core",
     phrase: "at its core",
+    meaning: "basically, at the most essential level",
     matches: ["at its core"],
     why: "AI uses \"at its core\" to sound like it's getting to the heart of things. It usually comes right before a sentence that could stand on its own.",
     swaps: ["basically", "really", "(delete it)"],
@@ -175,6 +202,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "underscores",
     phrase: "underscores",
+    meaning: "shows clearly, or emphasizes",
     matches: ["underscores"],
     why: "\"This underscores the importance of\" is a sentence AI writes on autopilot. People say \"shows\" or skip straight to the point.",
     swaps: ["shows", "makes clear", "is a reminder that"],
@@ -184,6 +212,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "in-the-realm-of",
     phrase: "in the realm of",
+    meaning: "in the field or area of",
     matches: ["in the realm of"],
     why: "\"In the realm of\" belongs in fantasy novels. In normal writing it's a wordy way to say \"in\".",
     swaps: ["in", "when it comes to", "for"],
@@ -193,6 +222,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "landscape-of",
     phrase: "the landscape of",
+    meaning: "the overall state or situation of a field",
     matches: ["landscape of"],
     why: "\"The evolving landscape of\" is how AI introduces any industry. It's a vague, zoomed-out phrase that delays the actual point.",
     swaps: ["(name the field)", "the state of", "the world of"],
@@ -202,6 +232,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "furthermore",
     phrase: "furthermore",
+    meaning: "in addition, also",
     matches: ["furthermore"],
     why: "One \"furthermore\" is fine. AI stacks furthermore, moreover, and additionally in back-to-back paragraphs, which makes text read like a checklist.",
     swaps: ["also", "and", "plus", "(start a new sentence)"],
@@ -211,6 +242,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "moreover",
     phrase: "moreover",
+    meaning: "also, besides that",
     matches: ["moreover"],
     why: "\"Moreover\" is rare in everyday English but common in AI essays. It makes casual writing sound like a term paper.",
     swaps: ["also", "on top of that", "and"],
@@ -220,6 +252,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "additionally",
     phrase: "additionally",
+    meaning: "also, as well",
     matches: ["additionally"],
     why: "Starting sentence after sentence with \"Additionally\" is a strong AI signal. Most of the time you can just drop it.",
     swaps: ["also", "(delete it)", "another thing:"],
@@ -229,6 +262,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "in-conclusion",
     phrase: "in conclusion / in summary",
+    meaning: "to finish, or to sum up",
     matches: ["in conclusion", "in summary"],
     why: "AI ends almost everything with \"In conclusion\" or \"In summary\", then repeats what it just said. Outside school essays, people just end.",
     swaps: ["(delete it)", "so", "bottom line:"],
@@ -238,6 +272,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "it-goes-without-saying",
     phrase: "it goes without saying",
+    meaning: "this is obvious",
     matches: ["it goes without saying"],
     why: "If it goes without saying, don't say it. AI uses the phrase to sound conversational, and it comes off as filler.",
     swaps: ["(delete it)", "of course", "obviously"],
@@ -247,6 +282,8 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "dive-into",
     phrase: "dive into / deep dive",
+    label: "dive deep into",
+    meaning: "to look at something in detail",
     matches: ["dive into"],
     why: "\"Let's dive into\" is the cousin of \"delve\". It's everywhere in AI blog posts and YouTube scripts, usually right after an intro that could be cut.",
     swaps: ["look at", "start with", "(just start)"],
@@ -256,6 +293,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "i-hope-this-helps",
     phrase: "I hope this helps / happy to help",
+    meaning: "a polite sign-off offering help",
     matches: ["i hope this helps", "happy to help"],
     why: "These are chatbot sign-offs. When they end an email or post, readers can tell it was pasted straight from ChatGPT.",
     swaps: ["Let me know if you have questions", "Talk soon", "(end with your last real point)"],
@@ -265,6 +303,8 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "as-an-ai-language-model",
     phrase: "as an AI / as a language model",
+    label: "as an AI language model",
+    meaning: "\"I am a chatbot\", the disclaimer AI tools add before an answer",
     matches: ["as an ai", "as a language model"],
     why: "The most obvious giveaway of all: text that was copied from a chatbot without being read. Always search for it before you send anything.",
     swaps: ["(delete the whole sentence)"],
@@ -274,6 +314,7 @@ export const phraseGuides: PhraseGuide[] = [
   {
     slug: "ensure-that",
     phrase: "ensure that",
+    meaning: "to make sure that",
     matches: ["ensure that"],
     why: "\"Ensure that\" is stiff on its own, and AI uses it in nearly every instruction. \"Make sure\" sounds like a person.",
     swaps: ["make sure", "check that"],
@@ -281,6 +322,14 @@ export const phraseGuides: PhraseGuide[] = [
     after: "Please send all forms by Monday.",
   },
 ];
+
+export function phraseLabel(guide: PhraseGuide): string {
+  return guide.label ?? guide.phrase.split(" / ")[0];
+}
+
+export function realSwaps(guide: PhraseGuide): string[] {
+  return guide.swaps.filter((s) => !s.startsWith("("));
+}
 
 export function getPhraseGuide(slug: string): PhraseGuide | undefined {
   return phraseGuides.find((p) => p.slug === slug);
