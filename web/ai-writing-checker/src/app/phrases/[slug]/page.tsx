@@ -33,6 +33,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/phrases/${guide.slug}` },
+    // Kept for in-app links from the checker, but out of search: these rank for unrelated phrase lookups.
+    robots: { index: false, follow: true },
     openGraph: { title, description, url: `/phrases/${guide.slug}`, type: "article" },
   };
 }
