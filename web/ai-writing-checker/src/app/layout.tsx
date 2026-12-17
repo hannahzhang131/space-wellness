@@ -18,13 +18,14 @@ const displayFont = Newsreader({
   weight: ["500", "600"],
 });
 
+const homeTitle = "AI Tone Checker: does my writing sound like AI?";
 const description =
-  "Paste your text and see which words and sentences sound like ChatGPT wrote them, with suggestions to fix each one. Free, private, runs in your browser.";
+  "Free AI tone checker. Paste an essay, email or cover letter and see which phrases sound like ChatGPT, with more human ways to say them. Private: nothing is uploaded.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "AI Writing Checker: find phrases that sound like AI",
+    default: homeTitle,
     template: "%s | AI Writing Checker",
   },
   description,
@@ -33,12 +34,12 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "AI Writing Checker",
     locale: "en_US",
-    title: "AI Writing Checker: find phrases that sound like AI",
+    title: homeTitle,
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI Writing Checker: find phrases that sound like AI",
+    title: homeTitle,
     description,
   },
 };

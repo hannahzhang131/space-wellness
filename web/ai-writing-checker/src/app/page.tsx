@@ -10,10 +10,37 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const audiences = [
+  {
+    title: "Students",
+    body: "Check whether your essay, personal statement or email to a professor sounds like ChatGPT before you submit it, and see which sentences to rewrite in your own voice.",
+  },
+  {
+    title: "At work",
+    body: "Run a cover letter, LinkedIn post, client email or report through it to catch the stiff, robotic tone that makes AI-assisted writing obvious.",
+  },
+  {
+    title: "Writers and editors",
+    body: "Spot AI clichés and filler (\"delve\", \"tapestry\", \"at its core\") in drafts, blog posts and submissions, whether you wrote them or are reviewing someone else's.",
+  },
+];
+
 const faqs = [
   {
     q: "Is this an AI detector?",
     a: "Not exactly. AI detectors give you a percentage and stop there, and they often disagree with themselves. This tool points to the specific words and sentence patterns that make writing sound machine-made, so you know what to change.",
+  },
+  {
+    q: "Will it help my essay pass Turnitin, GPTZero or other AI detectors?",
+    a: "It can't promise that, and no honest tool can: detectors are inconsistent and change often. What it does is show the stock phrases and patterns detectors and readers tend to flag, like \"delve into\" or \"in today's world\", so you can rewrite them in your own words.",
+  },
+  {
+    q: "Is it an AI humanizer?",
+    a: "No. AI humanizers rewrite your text with another AI, which often makes it worse. This tool shows you what sounds robotic and suggests plainer wording, and you decide what to change, so the result still sounds like you.",
+  },
+  {
+    q: "How do I make ChatGPT text sound more human?",
+    a: "Cut filler openers (\"it is important to note that\"), swap formal words for plain ones (use instead of utilize), drop stacked transitions like furthermore and moreover, and add a specific detail only you would know. Paste your draft above to find the spots to fix.",
   },
   {
     q: "Is my text uploaded anywhere?",
@@ -42,7 +69,7 @@ export default function HomePage() {
           applicationCategory: "UtilitiesApplication",
           operatingSystem: "Any",
           description:
-            "Find words and sentence patterns that make writing sound AI-generated, with suggestions to fix each one.",
+            "Free AI tone checker: find the words and sentence patterns that make an essay, email or cover letter sound AI-generated, with suggestions to fix each one.",
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         }}
       />
@@ -64,11 +91,24 @@ export default function HomePage() {
             Does your writing sound like AI?
           </h1>
           <p className="max-w-xl text-lg text-[var(--color-muted)]">
-            Paste your draft. We&apos;ll point out the exact phrases and sentence patterns that give
-            it away, so you can fix them before you hit send.
+            Paste your essay, email or cover letter. This free AI tone checker points out the exact
+            phrases and sentence patterns that sound robotic, so you can fix them before you hit
+            send.
           </p>
         </div>
         <Checker />
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl text-[var(--color-ink)]">Who uses it</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {audiences.map((a) => (
+            <div key={a.title} className="rounded-2xl border border-[var(--color-border)] bg-white p-5">
+              <h3 className="font-semibold text-[var(--color-ink)]">{a.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">{a.body}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="space-y-4">
