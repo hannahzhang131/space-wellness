@@ -13,22 +13,22 @@ export const metadata: Metadata = {
 const audiences = [
   {
     title: "Students",
-    body: "Check whether your essay, personal statement or email to a professor sounds like ChatGPT before you submit it, and see which sentences to rewrite in your own voice.",
+    body: "Use it as an essay checker before you submit: see whether your essay, personal statement or email to a professor sounds like ChatGPT, and which sentences to rewrite in your own voice.",
   },
   {
     title: "At work",
-    body: "Run a cover letter, LinkedIn post, client email or report through it to catch the stiff, robotic tone that makes AI-assisted writing obvious.",
+    body: "An email tone checker for cover letters, LinkedIn posts, client emails and reports: catch the stiff, robotic tone that makes AI-assisted writing obvious, and make it sound human.",
   },
   {
     title: "Writers and editors",
-    body: "Spot AI clichés and filler (\"delve\", \"tapestry\", \"at its core\") in drafts, blog posts and submissions, whether you wrote them or are reviewing someone else's.",
+    body: "An AI content checker for drafts, blog posts and submissions: spot AI clichés and filler (\"delve\", \"tapestry\", \"at its core\"), whether you wrote it or are reviewing someone else's.",
   },
 ];
 
 const faqs = [
   {
-    q: "Is this an AI detector?",
-    a: "Not exactly. AI detectors give you a percentage and stop there, and they often disagree with themselves. This tool points to the specific words and sentence patterns that make writing sound machine-made, so you know what to change.",
+    q: "Is this an AI detector or ChatGPT checker?",
+    a: "It's an AI text checker, but not a detector that only gives a percentage. Detectors stop at a score and often disagree with themselves. This tool points to the specific words and sentence patterns that make writing sound AI-generated, so you know what to change.",
   },
   {
     q: "Will it help my essay pass Turnitin, GPTZero or other AI detectors?",

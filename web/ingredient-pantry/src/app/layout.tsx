@@ -17,13 +17,14 @@ const displayFont = Fraunces({
   weight: ["500", "600", "700"],
 });
 
+const homeTitle = "What to cook for dinner? Recipes from ingredients you have";
 const description =
-  "Type in what's in your fridge and get recipes you can make now, or pick a dish and get its shopping list. Free to try, no sign-up.";
+  "Not sure what to cook? Type the ingredients you have and get easy dinner recipes, or pick a dish and get a grocery shopping list. Handy for meal prep. Free to try, no sign-up.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Ingredient Pantry: recipes from ingredients you have",
+    default: homeTitle,
     template: "%s | Ingredient Pantry",
   },
   description,
@@ -32,10 +33,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Ingredient Pantry",
     locale: "en_US",
+    title: homeTitle,
     description,
   },
   twitter: {
     card: "summary_large_image",
+    title: homeTitle,
+    description,
   },
 };
 
