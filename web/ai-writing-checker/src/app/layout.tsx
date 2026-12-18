@@ -20,7 +20,7 @@ const displayFont = Newsreader({
 
 const homeTitle = "AI Tone Checker: does my writing sound like AI?";
 const description =
-  "Free AI tone checker. Paste an essay, email or cover letter and see which phrases sound like ChatGPT, with more human ways to say them. Private: nothing is uploaded.";
+  "Free AI tone checker and ChatGPT text checker. Paste an essay, email or cover letter, see which phrases sound AI-generated, and make your writing sound human. Private.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

@@ -13,22 +13,22 @@ export const metadata: Metadata = {
 const audiences = [
   {
     title: "Students",
-    body: "Check whether your essay, personal statement or email to a professor sounds like ChatGPT before you submit it, and see which sentences to rewrite in your own voice.",
+    body: "Use it as an essay checker before you submit: see whether your essay, personal statement or email to a professor sounds like ChatGPT, and which sentences to rewrite in your own voice.",
   },
   {
     title: "At work",
-    body: "Run a cover letter, LinkedIn post, client email or report through it to catch the stiff, robotic tone that makes AI-assisted writing obvious.",
+    body: "An email tone checker for cover letters, LinkedIn posts, client emails and reports: catch the stiff, robotic tone that makes AI-assisted writing obvious, and make it sound human.",
   },
   {
     title: "Writers and editors",
-    body: "Spot AI clichés and filler (\"delve\", \"tapestry\", \"at its core\") in drafts, blog posts and submissions, whether you wrote them or are reviewing someone else's.",
+    body: "An AI content checker for drafts, blog posts and submissions: spot AI clichés and filler (\"delve\", \"tapestry\", \"at its core\"), whether you wrote it or are reviewing someone else's.",
   },
 ];
 
 const faqs = [
   {
-    q: "Is this an AI detector?",
-    a: "Not exactly. AI detectors give you a percentage and stop there, and they often disagree with themselves. This tool points to the specific words and sentence patterns that make writing sound machine-made, so you know what to change.",
+    q: "Is this an AI detector or ChatGPT checker?",
+    a: "It's an AI text checker, but not a detector that only gives a percentage. Detectors stop at a score and often disagree with themselves. This tool points to the specific words and sentence patterns that make writing sound AI-generated, so you know what to change.",
   },
   {
     q: "Will it help my essay pass Turnitin, GPTZero or other AI detectors?",
@@ -41,6 +41,18 @@ const faqs = [
   {
     q: "How do I make ChatGPT text sound more human?",
     a: "Cut filler openers (\"it is important to note that\"), swap formal words for plain ones (use instead of utilize), drop stacked transitions like furthermore and moreover, and add a specific detail only you would know. Paste your draft above to find the spots to fix.",
+  },
+  {
+    q: "How do I write less like AI and more like a human?",
+    a: "Write the way you'd say it out loud: shorter sentences, plain words, one idea at a time, and a real example instead of a general claim. AI drafts lean on the same openers and transitions, so the quickest win is cutting the phrases this checker highlights.",
+  },
+  {
+    q: "Does it check grammar?",
+    a: "No. Grammar checkers fix spelling and punctuation; this checks tone, the phrases that make correct writing still sound like AI. Use it alongside your usual grammar check.",
+  },
+  {
+    q: "Can it help with email etiquette?",
+    a: "It helps with the tone side. Good email etiquette means getting to the point, keeping it short and sounding like a person; AI drafts tend to be stiff and over-formal. Paste a work email or an email to a professor to catch the AI-sounding phrases (\"ensure that\", \"it is important to note\", \"furthermore\") before you send it.",
   },
   {
     q: "Is my text uploaded anywhere?",
@@ -92,8 +104,8 @@ export default function HomePage() {
           </h1>
           <p className="max-w-xl text-lg text-[var(--color-muted)]">
             Paste your essay, email or cover letter. This free AI tone checker points out the exact
-            phrases and sentence patterns that sound robotic, so you can fix them before you hit
-            send.
+            phrases and sentence patterns that sound robotic, so you can write less like AI and more
+            like a human before you hit send.
           </p>
         </div>
         <Checker />
