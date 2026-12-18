@@ -43,6 +43,18 @@ const faqs = [
     a: "Cut filler openers (\"it is important to note that\"), swap formal words for plain ones (use instead of utilize), drop stacked transitions like furthermore and moreover, and add a specific detail only you would know. Paste your draft above to find the spots to fix.",
   },
   {
+    q: "How do I write less like AI and more like a human?",
+    a: "Write the way you'd say it out loud: shorter sentences, plain words, one idea at a time, and a real example instead of a general claim. AI drafts lean on the same openers and transitions, so the quickest win is cutting the phrases this checker highlights.",
+  },
+  {
+    q: "Does it check grammar?",
+    a: "No. Grammar checkers fix spelling and punctuation; this checks tone, the phrases that make correct writing still sound like AI. Use it alongside your usual grammar check.",
+  },
+  {
+    q: "Can it help with email etiquette?",
+    a: "It helps with the tone side. Good email etiquette means getting to the point, keeping it short and sounding like a person; AI drafts tend to be stiff and over-formal. Paste a work email or an email to a professor to catch the AI-sounding phrases (\"ensure that\", \"it is important to note\", \"furthermore\") before you send it.",
+  },
+  {
     q: "Is my text uploaded anywhere?",
     a: "No. The check runs entirely in your browser. Your text isn't sent to us or to any AI service, and nothing is stored.",
   },
@@ -92,8 +104,8 @@ export default function HomePage() {
           </h1>
           <p className="max-w-xl text-lg text-[var(--color-muted)]">
             Paste your essay, email or cover letter. This free AI tone checker points out the exact
-            phrases and sentence patterns that sound robotic, so you can fix them before you hit
-            send.
+            phrases and sentence patterns that sound robotic, so you can write less like AI and more
+            like a human before you hit send.
           </p>
         </div>
         <Checker />
